@@ -7,7 +7,7 @@ set -euo pipefail
 
 PROJECT_ROOT="${PROJECT_ROOT:-$(pwd)}"
 PACKAGE_DIR="$PROJECT_ROOT/fuji-os-deploy-package"
-VERSION="${VERSION:-1.0.0}"
+VERSION="${VERSION:-1.1.0}"
 DATE=$(date +"%Y%m%d-%H%M%S")
 PACKAGE_NAME="FujiOS-Deploy-Package-v${VERSION}-${DATE}"
 BUILD_DATE=$(date -u +"%Y-%m-%d %H:%M:%S UTC")
@@ -58,16 +58,16 @@ cp "$PROJECT_ROOT/winpe/README.md" "$PACKAGE_DIR/docs/WINPE_README.md"
 echo "Creating USB structure template..."
 mkdir -p "$PACKAGE_DIR/usb-template/FujiOS_Installer"
 cat > "$PACKAGE_DIR/usb-template/FujiOS_Installer/README.txt" << EOF
-FujiOS One-Click Installer v1.0.0
+FujiOS One-Click Installer v1.1.0
 =================================
 
 USAGE:
-1. Double-click FujiOS-Installer-v1.0.0.exe
+1. Double-click FujiOS-Installer-v1.1.0.exe
 2. Click [Install] → Wait 2-3 minutes
 3. Click [Reboot Now] → Done!
 
 SILENT MODE (Automation):
-  FujiOS-Installer-v1.0.0.exe /silent
+  FujiOS-Installer-v1.1.0.exe /silent
 
 REQUIREMENTS:
 - Fujitsu ARROWS Tab Q506/ME
@@ -88,11 +88,11 @@ cat > "$PACKAGE_DIR/DEPLOYMENT_GUIDE.md" << 'EOF'
 ### On Windows Build Machine:
 1. Install Visual Studio 2022 + .NET 8 SDK + Windows App SDK 1.6+
 2. Clone repo: `git clone https://github.com/your-org/fuji_os.git`
-3. Build: `cd fuji_os/installer && .\build-installer.ps1 -Version "1.0.0"`
-4. Output: `installer/output/FujiOS-Installer-v1.0.0.exe`
+3. Build: `cd fuji_os/installer && .\build-installer.ps1 -Version "1.1.0"`
+4. Output: `installer/output/FujiOS-Installer-v1.1.0.exe`
 
 ### On Target Device (Q506/ME):
-1. Copy `FujiOS-Installer-v1.0.0.exe` to USB
+1. Copy `FujiOS-Installer-v1.1.0.exe` to USB
 2. Plug USB into Q506/ME
 3. Double-click → Install → Reboot → Done!
 
@@ -113,7 +113,7 @@ cd fuji_os/winpe
 .\build-winpe-usb.ps1 `
   -UsbDriveLetter E: `
   -WindowsIsoPath D: `
-  -FujiOSInstallerPath "C:\path\FujiOS-Installer-v1.0.0.exe" `
+  -FujiOSInstallerPath "C:\path\FujiOS-Installer-v1.1.0.exe" `
   -DriversPath "C:\Drivers\Q506ME"
 ```
 

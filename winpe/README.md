@@ -23,7 +23,7 @@
 |------|---------|---------|
 | **Windows ADK** | 10.0.22621+ | [Download](https://learn.microsoft.com/windows-hardware/get-started/adk-install) |
 | **WinPE Add-on** | Same as ADK | Included in ADK installer |
-| **FujiOS Installer EXE** | From Option 1 | `installer/output/FujiOS-Installer-v1.0.0.exe` |
+| **FujiOS Installer EXE** | From Option 1 | `installer/output/FujiOS-Installer-v1.1.0.exe` |
 | **Windows ISO** | Win 10/11 Pro/Ent | Mount to get `install.wim` |
 | **Q506/ME Drivers** | Chipset, Touch, WiFi, BT, Audio | Fujitsu support site |
 
@@ -38,7 +38,7 @@
 ```powershell
 # 1. Build FujiOS Installer (Option 1) first
 cd fuji_os\installer
-.\build-installer.ps1 -Version "1.0.0"
+.\build-installer.ps1 -Version "1.1.0"
 
 # 2. Download Q506/ME drivers from Fujitsu support
 #    Extract to C:\Drivers\Q506ME (must have .inf files)
@@ -57,13 +57,13 @@ cd fuji_os\winpe
 .\build-winpe-usb.ps1 `
   -UsbDriveLetter E: `
   -WindowsIsoPath D: `
-  -FujiOSInstallerPath "C:\fuji_os\installer\output\FujiOS-Installer-v1.0.0.exe" `
+  -FujiOSInstallerPath "C:\fuji_os\installer\output\FujiOS-Installer-v1.1.0.exe" `
   -DriversPath "C:\Drivers\Q506ME"
 
 # Or build ISO only (for Ventoy/virtual media)
 .\build-winpe-usb.ps1 `
   -WindowsIsoPath D: `
-  -FujiOSInstallerPath "C:\fuji_os\installer\output\FujiOS-Installer-v1.0.0.exe" `
+  -FujiOSInstallerPath "C:\fuji_os\installer\output\FujiOS-Installer-v1.1.0.exe" `
   -DriversPath "C:\Drivers\Q506ME" `
   -OutputIso "C:\FujiOS-WinPE.iso"
 ```

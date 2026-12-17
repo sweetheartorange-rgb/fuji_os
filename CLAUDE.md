@@ -60,15 +60,15 @@ dotnet run -c Debug
 ### Build Installer EXE (One-Click Deployment)
 ```powershell
 cd installer
-.\build-installer.ps1 -Version "1.0.0"
-# Output: installer/output/FujiOS-Installer-v1.0.0.exe
+.\build-installer.ps1 -Version "1.1.0"
+# Output: installer/output/FujiOS-Installer-v1.1.0.exe
 ```
 
 ### Create Deployment Package (macOS/Linux)
 ```bash
 chmod +x create-deploy-package.sh
 ./create-deploy-package.sh
-# Creates FujiOS-Deploy-Package-v1.0.0-YYYYMMDD-HHMMSS.zip
+# Creates FujiOS-Deploy-Package-v1.1.0-YYYYMMDD-HHMMSS.zip
 ```
 
 ### WinPE Bootable USB (Bare Metal Deploy)
@@ -78,7 +78,7 @@ cd winpe
 .\build-winpe-usb.ps1 `
   -UsbDriveLetter E: `
   -WindowsIsoPath D: `
-  -FujiOSInstallerPath "C:\fuji_os\installer\output\FujiOS-Installer-v1.0.0.exe" `
+  -FujiOSInstallerPath "C:\fuji_os\installer\output\FujiOS-Installer-v1.1.0.exe" `
   -DriversPath "C:\Drivers\Q506ME"
 ```
 

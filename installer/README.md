@@ -34,19 +34,19 @@ cd fuji_os
 
 # 2. Build installer (from Developer Command Prompt for VS 2022)
 cd installer
-.\build-installer.ps1 -Version "1.0.0"
+.\build-installer.ps1 -Version "1.1.0"
 
-# 3. Output: installer/output/FujiOS-Installer-v1.0.0.exe
+# 3. Output: installer/output/FujiOS-Installer-v1.1.0.exe
 ```
 
 ### With Code Signing (Production)
 ```powershell
-.\build-installer.ps1 -Version "1.0.0" -SignCert "YOUR_CERT_THUMBPRINT"
+.\build-installer.ps1 -Version "1.1.0" -SignCert "YOUR_CERT_THUMBPRINT"
 ```
 
 ### Use Pre-built FujiOS (Skip Shell Build)
 ```powershell
-.\build-installer.ps1 -Version "1.0.0" -SkipFujiOSBuild -FujiOSPath "C:\Deploy\FujiOS"
+.\build-installer.ps1 -Version "1.1.0" -SkipFujiOSBuild -FujiOSPath "C:\Deploy\FujiOS"
 ```
 
 ---
@@ -56,26 +56,26 @@ cd installer
 ### Option A: USB Drive (Recommended)
 ```powershell
 # 1. Copy installer to USB
-Copy-Item installer\output\FujiOS-Installer-v1.0.0.exe E:\
+Copy-Item installer\output\FujiOS-Installer-v1.1.0.exe E:\
 
 # 2. Plug USB into Q506/ME
-# 3. Double-click FujiOS-Installer-v1.0.0.exe
+# 3. Double-click FujiOS-Installer-v1.1.0.exe
 # 4. Click [Install] → Wait 2-3 min → [Reboot Now]
 ```
 
 ### Option B: Network Share
 ```powershell
 # Share installer folder on network
-# On Q506/ME: \\SERVER\FujiOS\FujiOS-Installer-v1.0.0.exe
+# On Q506/ME: \\SERVER\FujiOS\FujiOS-Installer-v1.1.0.exe
 ```
 
 ### Option C: Silent/Unattended (Automation)
 ```powershell
 # No UI, runs completely headless
-FujiOS-Installer-v1.0.0.exe /silent
+FujiOS-Installer-v1.1.0.exe /silent
 
 # Or with parameters
-FujiOS-Installer-v1.0.0.exe /silent /targetpath "D:\FujiOS" /noreboot
+FujiOS-Installer-v1.1.0.exe /silent /targetpath "D:\FujiOS" /noreboot
 ```
 
 ---
@@ -84,7 +84,7 @@ FujiOS-Installer-v1.0.0.exe /silent /targetpath "D:\FujiOS" /noreboot
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
-│ 🚜 FujiOS v1.0.0                    ┌──────────────────┐  │
+│ 🚜 FujiOS v1.1.0                    ┌──────────────────┐  │
 │                                     │  Welcome         ●  │
 │ ┌─────────────────────────────┐     │  Prerequisites   ○  │
 │ │ Welcome to FujiOS Installer │     │  Extract         ○  │

@@ -15,13 +15,13 @@
     - Git
 
 .USAGE
-    PowerShell (Admin): .\BUILD_ON_WINDOWS.ps1 -Version "1.0.0" -UsbDrive "E:"
+    PowerShell (Admin): .\BUILD_ON_WINDOWS.ps1 -Version "1.1.0" -UsbDrive "E:"
 #>
 
 [CmdletBinding()]
 param(
     [Parameter(Mandatory=$false)]
-    [string]$Version = "1.0.0",
+    [string]$Version = "1.1.0",
 
     [Parameter(Mandatory=$false)]
     [string]$UsbDrive = "",

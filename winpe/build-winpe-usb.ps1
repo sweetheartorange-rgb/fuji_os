@@ -25,10 +25,10 @@
     Output ISO path (optional, for virtual media/ventoy)
 
 .EXAMPLE
-    .\build-winpe-usb.ps1 -UsbDriveLetter E: -WindowsIsoPath D: -FujiOSInstallerPath "C:\fuji_os\installer\output\FujiOS-Installer-v1.0.0.exe" -DriversPath "C:\Drivers\Q506ME"
+    .\build-winpe-usb.ps1 -UsbDriveLetter E: -WindowsIsoPath D: -FujiOSInstallerPath "C:\fuji_os\installer\output\FujiOS-Installer-v1.1.0.exe" -DriversPath "C:\Drivers\Q506ME"
 
 .EXAMPLE
-    .\build-winpe-usb.ps1 -WindowsIsoPath D: -FujiOSInstallerPath "C:\fuji_os\installer\output\FujiOS-Installer-v1.0.0.exe" -OutputIso "C:\FujiOS-WinPE.iso"
+    .\build-winpe-usb.ps1 -WindowsIsoPath D: -FujiOSInstallerPath "C:\fuji_os\installer\output\FujiOS-Installer-v1.1.0.exe" -OutputIso "C:\FujiOS-WinPE.iso"
 #>
 
 [CmdletBinding()]

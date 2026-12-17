@@ -22,7 +22,7 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory=$false)]
-    [string]$Version = "1.0.0",
+    [string]$Version = "1.1.0",
 
     [Parameter(Mandatory=$false)]
     [string]$FujiOSPath = "C:\Program Files\FujiOS",  # Pre-built FujiOS (optional)

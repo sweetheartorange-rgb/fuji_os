@@ -73,6 +73,10 @@ deploy/install-info.json
 
 # Generated deployment package (output of create-deploy-package.sh)
 fuji-os-deploy-package/
+DEPLOY_PACKAGE.zip
+FujiOS-Deploy-Package-v*.zip
+installer/output/
+winpe/output/
 
 # Node (if any)
 node_modules/

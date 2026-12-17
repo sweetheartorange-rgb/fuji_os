@@ -2,10 +2,10 @@
 
 > **Boot-to-App Kiosk OS** — Touch-first, automotive-style UI with BLE CAN Bus monitoring for Bobcat E37 excavator
 
-[![Build](https://img.shields.io/badge/build-passing-brightgreen)]()
+[![Build Installer](https://github.com/sweetheartorange-rgb/fuji_os/actions/workflows/build-installer.yml/badge.svg)](https://github.com/sweetheartorange-rgb/fuji_os/actions/workflows/build-installer.yml)
 [![.NET](https://img.shields.io/badge/.NET-8.0-purple)]()
 [![WinUI 3](https://img.shields.io/badge/WinUI%203-1.6-blue)]()
-[![License](https://img.shields.io/badge/license-MIT-green)]()
+[![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 ---
 
@@ -23,6 +23,8 @@ FujiOS transforms a **Fujitsu ARROWS Tab Q506/ME** (Windows 10/11, 10.1" touchsc
 
 ## 🏗 Architecture
 
+The solution contains 9 projects under `src/`, built on .NET 8 + WinUI 3 (Windows App SDK 1.6):
+
 ```
 FujiOS.sln
 ├── FujiOS.Core           # Shared: Models, Interfaces, Events, Converters
@@ -30,20 +32,25 @@ FujiOS.sln
 ├── FujiOS.Services       # Background Services (Windows Services via Generic Host)
 │   ├── CanBus            # BLE CAN → IPC (NamedPipe)
 │   ├── Gps               # NMEA Serial → IPC
+│   ├── Obd2              # OBD-II parsing
 │   ├── Power             # Ignition sense, shutdown delay, battery
 │   ├── Network           # WiFi/BT/Ethernet/Hotspot
 │   └── Update            # OTA MSIX updates
 ├── FujiOS.Shell          # WinUI 3 Kiosk Shell (Main UI)
-│   ├── Home              # Widget grid dashboard
-│   ├── StatusBar         # Time, GPS, BT, WiFi, Battery, Ignition
-│   ├── BottomDock        # Home, Map, Media, Excavator, Camera, Settings, Voice
-│   └── QuickSettings     # Swipe-down panel
+│   ├── Views             # Home, StatusBar, BottomDock, QuickSettings pages
+│   ├── ViewModels        # MVVM (CommunityToolkit.Mvvm)
+│   ├── Controls          # Reusable touch controls
+│   ├── Converters        # Value converters
+│   ├── Behaviors         # XAML behaviors
+│   └── Services          # Shell-level services
 ├── FujiOS.Apps.Excavator # Bobcat E37 Monitor (Gauges, Hydraulic Circuit, Alerts)
 ├── FujiOS.Apps.Navigator # MapLibre GL + Offline MBTiles, GPS follow
 ├── FujiOS.Apps.Media     # MPV.NET backend, USB/SD library
 ├── FujiOS.Apps.Camera    # USB UVC WebView2, Guide lines, Night vision
 └── FujiOS.Apps.Settings  # System config (Display, Network, CAN, Power)
 ```
+
+Deployment, installer, and WinPE tooling live alongside the solution (see [Project Structure](#-project-structure)).
 
 ---
 
@@ -58,7 +65,7 @@ FujiOS.sln
 ### Build & Run
 ```powershell
 # Clone
-git clone https://github.com/your-org/fuji_os.git
+git clone https://github.com/sweetheartorange-rgb/fuji_os.git
 cd fuji_os
 
 # Restore & Build
@@ -72,16 +79,54 @@ dotnet run -c Debug
 # Or open in Visual Studio: FujiOS.sln → Set FujiOS.Shell as Startup → F5
 ```
 
-### Deploy to Q506/ME
+### Build the One-Click Installer
 ```powershell
-# 1. Publish Self-Contained
+cd installer
+.\build-installer.ps1 -Version "1.1.0"
+# Output: installer/output/FujiOS-Installer-v1.1.0.exe
+```
+
+### Full Build (Shell + Installer + Deploy Package + optional USB copy)
+```powershell
+.\BUILD_ON_WINDOWS.ps1 -Version "1.1.0" -UsbDrive "E:"
+```
+
+---
+
+## 📦 Deployment
+
+Three deployment paths are supported:
+
+### Option 1 — One-Click Installer EXE
+Build `FujiOS-Installer-v{version}.exe` (see above), copy to the Q506/ME, double-click → Install → Reboot. Supports `/silent` mode for automation. See [`installer/README.md`](installer/README.md).
+
+### Option 2 — Manual Kiosk Install (`deploy/install-kiosk.ps1`)
+```powershell
+# Publish self-contained, copy to Q506/ME, then run as Administrator:
 dotnet publish src/FujiOS.Shell/FujiOS.Shell.csproj -c Release -r win-x64 --self-contained true -o C:\Deploy\FujiOS
-
-# 2. Copy to Q506/ME (USB/Network)
-# 3. Run as Administrator on Q506/ME:
 .\deploy\install-kiosk.ps1 -AppPath "C:\Program Files\FujiOS\FujiOS.Shell.exe"
+```
 
-# 4. Reboot → FujiOS launches automatically
+**What it does:**
+1. Creates `kioskuser` with a random password (saved to `kiosk-password.txt`)
+2. Sets AutoLogon + Custom Shell (`HKLM\Winlogon\Shell`)
+3. Disables Fast Startup, Windows Update, Cortana, Edge auto-start, Lock Screen
+4. Configures Firewall for local IPC only
+5. Installs background Windows Services via NSSM (CAN, GPS, Power, Network, Update)
+6. Saves install info to `install-info.json`
+
+### Option 3 — WinPE Bootable USB (Bare Metal)
+For bare-metal provisioning. Requires Windows ADK + WinPE Add-on. See [`winpe/README.md`](winpe/README.md).
+```powershell
+cd winpe
+.\build-winpe-usb.ps1 -UsbDriveLetter E: -WindowsIsoPath D: `
+  -FujiOSInstallerPath "C:\fuji_os\installer\output\FujiOS-Installer-v1.1.0.exe" `
+  -DriversPath "C:\Drivers\Q506ME"
+```
+
+### Uninstall
+```powershell
+.\deploy\uninstall.ps1
 ```
 
 ---
@@ -138,7 +183,7 @@ Boot → Fast Boot → Disabled
 
 *Proprietary PGNs — confirm from BLE log
 
-### Configuration (`appsettings.json`)
+### Configuration (`src/FujiOS.Shell/appsettings.json`)
 ```json
 "BleCan": {
   "DeviceName": "E37",
@@ -165,29 +210,7 @@ Boot → Fast Boot → Disabled
 | USB Suspend Off | Registry `DisableSelectiveSuspend=1` | ✅ |
 | UWF (Optional) | `uwfmgr.exe` for production | 📋 |
 
----
-
-## 📦 Deployment
-
-### Install Script (`deploy/install-kiosk.ps1`)
-```powershell
-# Run as Administrator on target device
-.\install-kiosk.ps1 -AppPath "C:\Program Files\FujiOS\FujiOS.Shell.exe"
-```
-
-**What it does:**
-1. Creates `kioskuser` with random password (saved to `kiosk-password.txt`)
-2. Sets AutoLogon + Custom Shell
-3. Disables Fast Startup, Windows Update, Cortana, etc.
-4. Configures Firewall for local IPC only
-5. Installs 5 Windows Services via NSSM (CAN, GPS, Power, Network, Update)
-6. Creates Scheduled Task for auto-start backup
-7. Saves install info to `install-info.json`
-
-### Uninstall
-```powershell
-.\uninstall.ps1
-```
+Registry lockdown template: [`deploy/kiosk.reg`](deploy/kiosk.reg)
 
 ---
 
@@ -195,31 +218,36 @@ Boot → Fast Boot → Disabled
 
 ```
 fuji_os/
-├── PROJECT_PLAN.md          # This project plan
-├── FujiOS.sln               # Solution file
-├── Directory.Build.props    # Common MSBuild props
-├── README.md                # This file
-├── .gitignore
-├── src/
-│   ├── FujiOS.Core/
-│   ├── FujiOS.Hardware/
-│   ├── FujiOS.Services/
-│   ├── FujiOS.Shell/
-│   ├── FujiOS.Apps.Excavator/
-│   ├── FujiOS.Apps.Navigator/
-│   ├── FujiOS.Apps.Media/
-│   ├── FujiOS.Apps.Camera/
-│   └── FujiOS.Apps.Settings/
-├── deploy/
-│   ├── install-kiosk.ps1
-│   ├── uninstall.ps1
-│   └── kiosk.reg
-└── docs/
-    ├── deployment-guide.md
-    ├── troubleshooting.md
-    ├── ble-protocol.md
-    └── can-signals.md
+├── FujiOS.sln               # Solution (9 projects)
+├── Directory.Build.props    # Common MSBuild props & package versions
+├── NuGet.config             # NuGet sources
+├── README.md
+├── CLAUDE.md                # Guidance for Claude Code
+├── PROJECT_PLAN.md          # Project plan
+├── BUILD_ON_WINDOWS.ps1     # Full Windows build script
+├── create-deploy-package.sh # macOS/Linux deploy package builder
+├── LICENSE                  # MIT
+├── .github/workflows/       # CI: build-installer.yml
+├── src/                     # Source (9 projects, see Architecture)
+├── tests/                   # Test projects (placeholder)
+├── deploy/                  # Kiosk install/uninstall scripts + kiosk.reg
+├── installer/               # One-Click Installer EXE project (WinUI 3)
+├── winpe/                   # WinPE bootable USB builder
+└── docs/                    # Documentation (placeholder)
 ```
+
+---
+
+## ⚙️ CI/CD (GitHub Actions)
+
+Workflow: [`.github/workflows/build-installer.yml`](.github/workflows/build-installer.yml)
+
+- **Triggers:** Push of `v*` tags, push to main/master, `workflow_dispatch`
+- **`build-installer`** (Windows) — Builds the installer EXE, uploads artifact, creates a GitHub Release on tag push
+- **`build-deploy-package`** (Ubuntu) — Runs `create-deploy-package.sh`
+- **`test-build`** (Windows) — Fast debug build + test
+
+Releases: https://github.com/sweetheartorange-rgb/fuji_os/releases
 
 ---
 
@@ -231,9 +259,6 @@ fuji_os/
 3. Add Views/ViewModels following MVVM (CommunityToolkit.Mvvm)
 4. Register in `App.xaml.cs` DI container
 5. Add to Shell dock in `ShellPage.xaml`
-
-### BLE CAN Protocol Analysis
-See `docs/ble-protocol.md` for documented frame formats after reverse engineering.
 
 ### Custom Gauge Styles
 Gauges use **LiveChartsCore.SkiaSharpView.WinUI** — customize in `ExcavatorPage.xaml`.
@@ -249,7 +274,7 @@ Place `.mbtiles` in `Assets/Maps/` — MapLibre GL reads via custom protocol han
 |-------|----------|
 | Shell doesn't launch | Check `HKLM\Winlogon\Shell` path, verify .NET 8 Runtime |
 | BLE not connecting | Verify device name in `appsettings.json`, check Windows Bluetooth |
-| CAN data not parsing | Check `docs/ble-protocol.md`, verify PGN/SPN mapping |
+| CAN data not parsing | Verify PGN/SPN mapping against a captured BLE log |
 | Touch targets too small | Verify DPI scaling, `FujiMinTouchTarget=48` in theme |
 | Slow boot | Enable HORM, check `powercfg /a`, disable unused services |
 | GPS no fix | Check COM port in `appsettings.json`, verify NMEA output |
@@ -273,10 +298,8 @@ MIT License — See [LICENSE](LICENSE) for details.
 
 ## 📞 Support
 
-- **Issues**: GitHub Issues
-- **Docs**: `docs/` folder
-- **BLE Protocol**: `docs/ble-protocol.md`
-- **CAN Signals**: `docs/can-signals.md`
+- **Issues:** [GitHub Issues](https://github.com/sweetheartorange-rgb/fuji_os/issues)
+- **Releases:** [GitHub Releases](https://github.com/sweetheartorange-rgb/fuji_os/releases)
 
 ---
 

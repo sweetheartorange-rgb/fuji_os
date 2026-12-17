@@ -14,7 +14,7 @@
     <PackageReference Include="CommunityToolkit.Mvvm" Version="$(CommunityToolkitMvvmVersion)" />
     <PackageReference Include="CommunityToolkit.WinUI" Version="$(CommunityToolkitWinUIVersion)" />
     <!-- Controls included in main package in 7.x -->
-    <PackageReference Include="LiveChartsCore.SkiaSharpView.WinUI" Version="0.9.15" />
-    <PackageReference Include="SkiaSharp.Views.Windows" Version="3.116.1" />
+    <PackageReference Include="LiveChartsCore.SkiaSharpView.WinUI" Version="$(LiveChartsCoreVersion)" />
+    <PackageReference Include="SkiaSharp.Views.Windows" Version="$(SkiaSharpViewsWindowsVersion)" />
   </ItemGroup>
 </Project>

@@ -57,5 +57,11 @@
     <DapperVersion>2.1.35</DapperVersion>
     <MapLibreVersion>1.0.0</MapLibreVersion>
     <MpvNetVersion>1.0.0</MpvNetVersion>
+    <LiveChartsCoreVersion>2.0.0</LiveChartsCoreVersion>
+    <SkiaSharpViewsWindowsVersion>3.116.1</SkiaSharpViewsWindowsVersion>
+    <MaterialDesignThemesWinUIVersion>1.0.0-ci.0</MaterialDesignThemesWinUIVersion>
+    <WindowsAppSDKVersion>1.6.241009000</WindowsAppSDKVersion>
+    <WindowsSDKBuildToolsVersion>10.0.26100.1</WindowsSDKBuildToolsVersion>
+    <WebView2Version>1.0.2792.45</WebView2Version>
   </PropertyGroup>
 </Project>

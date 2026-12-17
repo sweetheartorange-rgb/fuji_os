@@ -38,18 +38,18 @@
     <PackageReference Include="CommunityToolkit.Mvvm" Version="$(CommunityToolkitMvvmVersion)" />
     <PackageReference Include="CommunityToolkit.WinUI" Version="$(CommunityToolkitWinUIVersion)" />
     <!-- CommunityToolkit.WinUI.Controls and .Media are included in main package in 7.x -->
-    <PackageReference Include="Microsoft.WindowsAppSDK" Version="1.6.241009000" />
-    <PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.26100.1" />
+    <PackageReference Include="Microsoft.WindowsAppSDK" Version="$(WindowsAppSDKVersion)" />
+    <PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="$(WindowsSDKBuildToolsVersion)" />
     <PackageReference Include="Serilog" Version="$(SerilogVersion)" />
     <PackageReference Include="Serilog.Sinks.File" Version="$(SerilogSinksFileVersion)" />
     <PackageReference Include="Serilog.Sinks.Console" Version="$(SerilogSinksConsoleVersion)" />
     <PackageReference Include="Microsoft.Extensions.Hosting" Version="$(MicrosoftExtensionsHostingVersion)" />
     <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="$(MicrosoftExtensionsConfigurationVersion)" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="$(MicrosoftExtensionsDependencyInjectionVersion)" />
-    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.2792.45" />
-    <PackageReference Include="SkiaSharp.Views.Windows" Version="3.116.1" />
-    <PackageReference Include="LiveChartsCore.SkiaSharpView.WinUI" Version="0.9.15" />
-    <PackageReference Include="MaterialDesignThemes.WinUI" Version="1.0.0-ci.0" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="$(WebView2Version)" />
+    <PackageReference Include="SkiaSharp.Views.Windows" Version="$(SkiaSharpViewsWindowsVersion)" />
+    <PackageReference Include="LiveChartsCore.SkiaSharpView.WinUI" Version="$(LiveChartsCoreVersion)" />
+    <PackageReference Include="MaterialDesignThemes.WinUI" Version="$(MaterialDesignThemesWinUIVersion)" />
   </ItemGroup>
 
   <ItemGroup>

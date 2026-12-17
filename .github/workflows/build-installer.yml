@@ -50,8 +50,14 @@ jobs:
       - name: Setup MSBuild
         uses: microsoft/setup-msbuild@v2
 
+      - name: Add Microsoft Visual Studio Offline Packages source
+        run: |
+          dotnet nuget add source "C:\Program Files (x86)\Microsoft SDKs\NuGetPackages" `
+            --name "Microsoft Visual Studio Offline Packages" `
+            --configfile NuGet.config
+
       - name: Restore dependencies
-        run: dotnet restore ${{ env.SOLUTION_FILE }}
+        run: dotnet restore ${{ env.SOLUTION_FILE }} --configfile NuGet.config
 
       - name: Build FujiOS.Shell (Release)
         run: |
@@ -165,8 +171,14 @@ jobs:
           dotnet-version: '8.0.x'
           # cache: true  # disabled until packages.lock.json is committed
 
+      - name: Add Microsoft Visual Studio Offline Packages source
+        run: |
+          dotnet nuget add source "C:\Program Files (x86)\Microsoft SDKs\NuGetPackages" `
+            --name "Microsoft Visual Studio Offline Packages" `
+            --configfile NuGet.config
+
       - name: Restore dependencies
-        run: dotnet restore FujiOS.sln
+        run: dotnet restore FujiOS.sln --configfile NuGet.config
 
       - name: Build Solution (Debug)
         run: dotnet build FujiOS.sln -c Debug --no-restore

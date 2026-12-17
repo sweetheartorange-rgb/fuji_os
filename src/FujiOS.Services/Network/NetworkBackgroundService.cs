@@ -72,7 +72,7 @@ public class NetworkOptions
     public string? PreferredWifiPassword { get; set; }
     public bool AutoHotspot { get; set; } = true;
     public string HotspotSsid { get; set; } = "FujiOS";
-    public string HotspotPassword { get; set; } = "fuji1234";
+    public string HotspotPassword { get; set; } = "";
     public int ConnectivityCheckIntervalSeconds { get; set; } = 30;
     public string ConnectivityTestUrl { get; set; } = "http://www.msftconnecttest.com/connecttest.txt";
 }

@@ -71,6 +71,9 @@ temp/
 deploy/kiosk-password.txt
 deploy/install-info.json
 
+# Generated deployment package (output of create-deploy-package.sh)
+fuji-os-deploy-package/
+
 # Node (if any)
 node_modules/
 npm-debug.log*

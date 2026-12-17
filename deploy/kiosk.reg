@@ -12,7 +12,7 @@ Windows Registry Editor Version 5.00
 "Shell"="C:\\Program Files\\FujiOS\\FujiOS.Shell.exe"
 "AutoAdminLogon"="1"
 "DefaultUserName"="kioskuser"
-"DefaultPassword"="changeme"
+"DefaultPassword"=""
 "ForceAutoLogon"="1"
 
 ; -----------------------------------------------------------------------------
@@ -147,6 +147,6 @@ Windows Registry Editor Version 5.00
 ; FujiOS Specific
 ; -----------------------------------------------------------------------------
 [HKEY_LOCAL_MACHINE\SOFTWARE\FujiOS]
-"Version"="1.0.0"
+"Version"="1.1.0"
 "InstallDate"=""
 "KioskMode"=dword:00000001

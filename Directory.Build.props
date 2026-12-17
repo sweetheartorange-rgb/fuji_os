@@ -38,22 +38,22 @@
     <DebugType>none</DebugType>
   </PropertyGroup>
 
-  <!-- Common NuGet package versions -->
+  <!-- Common NuGet package versions (CI-compatible versions) -->
   <PropertyGroup>
     <CommunityToolkitMvvmVersion>8.3.2</CommunityToolkitMvvmVersion>
-    <CommunityToolkitWinUIVersion>8.1.241009</CommunityToolkitWinUIVersion>
+    <CommunityToolkitWinUIVersion>7.1.2</CommunityToolkitWinUIVersion>
     <SerilogVersion>4.2.0</SerilogVersion>
     <SerilogSinksFileVersion>6.0.0</SerilogSinksFileVersion>
     <SerilogSinksConsoleVersion>6.0.0</SerilogSinksConsoleVersion>
-    <MicrosoftExtensionsHostingVersion>9.0.0</MicrosoftExtensionsHostingVersion>
-    <MicrosoftExtensionsConfigurationVersion>9.0.0</MicrosoftExtensionsConfigurationVersion>
-    <MicrosoftExtensionsDependencyInjectionVersion>9.0.0</MicrosoftExtensionsDependencyInjectionVersion>
-    <MicrosoftExtensionsLoggingVersion>9.0.0</MicrosoftExtensionsLoggingVersion>
+    <MicrosoftExtensionsHostingVersion>8.0.1</MicrosoftExtensionsHostingVersion>
+    <MicrosoftExtensionsConfigurationVersion>8.0.1</MicrosoftExtensionsConfigurationVersion>
+    <MicrosoftExtensionsDependencyInjectionVersion>8.0.1</MicrosoftExtensionsDependencyInjectionVersion>
+    <MicrosoftExtensionsLoggingVersion>8.0.1</MicrosoftExtensionsLoggingVersion>
     <SystemDeviceGpioVersion>3.1.0</SystemDeviceGpioVersion>
-    <SystemIOPortsVersion>9.0.0</SystemIOPortsVersion>
+    <SystemIOPortsVersion>8.0.0</SystemIOPortsVersion>
     <GrpcVersion>2.67.0</GrpcVersion>
-    <MessagePackVersion>2.5.180</MessagePackVersion>
-    <SQLiteVersion>9.0.0</SQLiteVersion>
+    <MessagePackVersion>2.5.187</MessagePackVersion>
+    <SQLiteVersion>8.0.1</SQLiteVersion>
     <DapperVersion>2.1.35</DapperVersion>
     <MapLibreVersion>1.0.0</MapLibreVersion>
     <MpvNetVersion>1.0.0</MpvNetVersion>

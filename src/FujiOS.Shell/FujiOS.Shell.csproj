@@ -37,8 +37,7 @@
   <ItemGroup>
     <PackageReference Include="CommunityToolkit.Mvvm" Version="$(CommunityToolkitMvvmVersion)" />
     <PackageReference Include="CommunityToolkit.WinUI" Version="$(CommunityToolkitWinUIVersion)" />
-    <PackageReference Include="CommunityToolkit.WinUI.Controls" Version="$(CommunityToolkitWinUIVersion)" />
-    <PackageReference Include="CommunityToolkit.WinUI.Media" Version="$(CommunityToolkitWinUIVersion)" />
+    <!-- CommunityToolkit.WinUI.Controls and .Media are included in main package in 7.x -->
     <PackageReference Include="Microsoft.WindowsAppSDK" Version="1.6.241009000" />
     <PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.26100.1" />
     <PackageReference Include="Serilog" Version="$(SerilogVersion)" />

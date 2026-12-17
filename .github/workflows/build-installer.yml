@@ -45,13 +45,10 @@ jobs:
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: ${{ env.DOTNET_VERSION }}
-          cache: true
+          # cache: true  # disabled until packages.lock.json is committed
 
       - name: Setup MSBuild
         uses: microsoft/setup-msbuild@v2
-
-      - name: Restore dependencies (with lock file)
-        run: dotnet restore ${{ env.SOLUTION_FILE }} --use-lock-file
 
       - name: Restore dependencies
         run: dotnet restore ${{ env.SOLUTION_FILE }}
@@ -166,9 +163,7 @@ jobs:
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '8.0.x'
-
-      - name: Restore dependencies (with lock file)
-        run: dotnet restore FujiOS.sln --use-lock-file
+          # cache: true  # disabled until packages.lock.json is committed
 
       - name: Restore dependencies
         run: dotnet restore FujiOS.sln

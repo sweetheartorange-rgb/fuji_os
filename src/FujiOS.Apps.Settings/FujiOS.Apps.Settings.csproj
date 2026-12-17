@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
+    <TargetPlatformMinVersion>10.0.19041.0</TargetPlatformMinVersion>
+    <SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <AssemblyName>FujiOS.Apps.Settings</AssemblyName>
+    <RootNamespace>FujiOS.Apps.Settings</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\FujiOS.Core\FujiOS.Core.csproj" />
+    <ProjectReference Include="..\FujiOS.Hardware\FujiOS.Hardware.csproj" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="$(CommunityToolkitMvvmVersion)" />
+    <PackageReference Include="CommunityToolkit.WinUI" Version="$(CommunityToolkitWinUIVersion)" />
+    <PackageReference Include="CommunityToolkit.WinUI.Controls" Version="$(CommunityToolkitWinUIVersion)" />
+  </ItemGroup>
+</Project>

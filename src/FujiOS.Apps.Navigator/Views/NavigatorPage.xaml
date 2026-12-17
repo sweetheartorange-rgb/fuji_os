@@ -1,0 +1,74 @@
+<Page
+    x:Class="FujiOS.Apps.Navigator.Views.NavigatorPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:FujiOS.Apps.Navigator.Views"
+    xmlns:vm="using:FujiOS.Apps.Navigator.ViewModels"
+    xmlns:controls="using:Microsoft.UI.Xaml.Controls"
+    xmlns:wv2="using:Microsoft.Web.WebView2"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d"
+    Background="{StaticResource FujiBackgroundBrush}">
+
+    <Page.DataContext>
+        <vm:NavigatorViewModel />
+    </Page.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />  <!-- Search/Toolbar -->
+            <RowDefinition Height="*" />     <!-- Map -->
+        </Grid.RowDefinitions>
+
+        <!-- Toolbar -->
+        <Border Grid.Row="0"
+            Background="{StaticResource FujiSurfaceBrush}"
+            BorderBrush="{StaticResource FujiBorderBrush}"
+            BorderThickness="0,0,0,1"
+            Padding="{StaticResource FujiSpaceMd}">
+            <StackPanel Orientation="Horizontal" Spacing="{StaticResource FujiSpaceMd}">
+                <Button Style="{StaticResource CarPrimaryButtonStyle}"
+                    Command="{Binding CenterOnLocationCommand}"
+                    ToolTipService.ToolTip="Center on GPS">
+                    <FontIcon Glyph="\uE707" FontSize="20" /> <!-- Location -->
+                </Button>
+
+                <AutoSuggestBox x:Name="SearchBox"
+                    Width="300"
+                    PlaceholderText="Search location..."
+                    QueryIcon="Find"
+                    Text="{Binding SearchQuery, Mode=TwoWay}"
+                    QuerySubmitted="OnSearchSubmitted" />
+
+                <Button Style="{StaticResource CarSecondaryButtonStyle}"
+                    Command="{Binding ToggleLayersCommand}"
+                    ToolTipService.ToolTip="Map Layers">
+                    <FontIcon Glyph="\uE73C" FontSize="20" /> <!-- Layers -->
+                </Button>
+
+                <Button Style="{StaticResource CarSecondaryButtonStyle}"
+                    Command="{Binding ToggleRouteCommand}"
+                    ToolTipService.ToolTip="Route Planning">
+                    <FontIcon Glyph="\uE726" FontSize="20" /> <!-- Directions -->
+                </Button>
+
+                <StackPanel Orientation="Horizontal" Spacing="8" Margin="16,0,0,0" VerticalAlignment="Center">
+                    <FontIcon Glyph="\uE707" FontSize="16" />
+                    <TextBlock Style="{StaticResource FujiCaptionStyle}"
+                        Text="{Binding GpsStatus, FallbackValue='GPS: Searching...'}"
+                        VerticalAlignment="Center" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <!-- Map (WebView2 with MapLibre GL) -->
+        <Border Grid.Row="1" Margin="{StaticResource FujiSpaceMd}">
+            <wv2:WebView2 x:Name="MapView"
+                Source="ms-appx-web:///Assets/Map/map.html"
+                NavigationStarting="OnNavigationStarting"
+                NavigationCompleted="OnNavigationCompleted"
+                CoreWebView2InitializationCompleted="OnWebViewInitialized" />
+        </Border>
+    </Grid>
+</Page>

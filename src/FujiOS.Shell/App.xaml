@@ -1,0 +1,27 @@
+<Application
+    x:Class="FujiOS.Shell.App"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:FujiOS.Shell">
+
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <!-- WinUI 3 Default Resources -->
+                <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />
+
+                <!-- FujiOS Custom Theme -->
+                <ResourceDictionary Source="Assets/Styles/FujiOSTheme.xaml" />
+                <ResourceDictionary Source="Assets/Styles/CarTheme.xaml" />
+                <ResourceDictionary Source="Assets/Styles/Controls.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+
+            <!-- Global Converters -->
+            <local:Converters:BoolToVisibilityConverter x:Key="BoolToVis" />
+            <local:Converters:InverseBoolToVisibilityConverter x:Key="InverseBoolToVis" />
+            <local:Converters:ConnectionStateToColorConverter x:Key="ConnStateToColor" />
+            <local:Converters:SignalQualityToColorConverter x:Key="SignalQualityToColor" />
+            <local:Converters:DoubleToPercentageConverter x:Key="DoubleToPct" />
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

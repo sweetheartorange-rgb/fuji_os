@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>FujiOS Camera</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html, body { width: 100%; height: 100%; overflow: hidden; background: #000; }
+        body { font-family: 'Segoe UI', sans-serif; color: #fff; touch-action: none; }
+        #videoContainer { width: 100%; height: 100%; position: relative; }
+        video { width: 100%; height: 100%; object-fit: contain; background: #000; }
+        canvas.overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
+    </style>
+</head>
+<body>
+    <div id="videoContainer">
+        <video id="videoElement" autoplay playsinline muted></video>
+        <canvas id="overlayCanvas" class="overlay"></canvas>
+    </div>
+
+    <script>
+        // ============================================================
+        // FujiOS Camera View - USB UVC via getUserMedia
+        // Low latency, supports guide lines overlay
+        // ============================================================
+
+        let video = null;
+        let canvas = null;
+        let ctx = null;
+        let stream = null;
+        let currentFacingMode = 'environment';  // Rear camera
+        let showGuidelines = true;
+        let nightVision = false;
+        let animationFrame = null;
+
+        // Settings
+        const constraints = {
+            video: {
+                facingMode: { ideal: 'environment' },
+                width: { ideal: 1920 },
+                height: { ideal: 1080 },
+                frameRate: { ideal: 30 }
+            },
+            audio: false
+        };
+
+        async function initCamera() {
+            video = document.getElementById('videoElement');
+            canvas = document.getElementById('overlayCanvas');
+            ctx = canvas.getContext('2d');
+
+            // Resize canvas to match video
+            function resizeCanvas() {
+                canvas.width = video.videoWidth;
+                canvas.height = video.videoHeight;
+            }
+
+            video.addEventListener('loadedmetadata', () => {
+                resizeCanvas();
+                drawGuidelines();
+            });
+
+            video.addEventListener('resize', resizeCanvas);
+
+            try {
+                stream = await navigator.mediaDevices.getUserMedia(constraints);
+                video.srcObject = stream;
+                await video.play();
+                console.log('Camera started:', stream.getVideoTracks()[0].getSettings());
+            } catch (err) {
+                console.error('Camera error:', err);
+                // Fallback: try any camera
+                try {
+                    const fallback = { ...constraints, video: true };
+                    stream = await navigator.mediaDevices.getUserMedia(fallback);
+                    video.srcObject = stream;
+                    await video.play();
+                } catch (e) {
+                    console.error('Fallback failed:', e);
+                    document.body.innerHTML = '<div style="padding:20px;text-align:center;">Camera not available: ' + e.message + '</div>';
+                }
+            }
+
+            // Start overlay animation loop
+            animateOverlay();
+        }
+
+        // Draw Guide Lines (Excavator style)
+        function drawGuidelines() {
+            if (!ctx || !showGuidelines) return;
+
+            const w = canvas.width;
+            const h = canvas.height;
+            const cx = w / 2;
+            const cy = h / 2;
+
+            ctx.clearRect(0, 0, w, h);
+            ctx.lineWidth = 2;
+            ctx.lineCap = 'round';
+
+            // Center line (machine center)
+            ctx.beginPath();
+            ctx.strokeStyle = '#00E676';
+            ctx.setLineDash([10, 10]);
+            ctx.moveTo(cx, h);
+            ctx.lineTo(cx, 0);
+            ctx.stroke();
+
+            // Distance lines (1m, 2m, 3m, 5m, 10m)
+            // Calibrated for typical excavator camera mounting height ~2.5m, angle ~30°
+            const distances = [
+                { m: 1, y: h * 0.85, color: '#00E676', label: '1m' },
+                { m: 2, y: h * 0.72, color: '#00E676', label: '2m' },
+                { m: 3, y: h * 0.62, color: '#FFD600', label: '3m' },
+                { m: 5, y: h * 0.48, color: '#FF9100', label: '5m' },
+                { m: 10, y: h * 0.30, color: '#FF1744', label: '10m' }
+            ];
+
+            distances.forEach(d => {
+                ctx.beginPath();
+                ctx.strokeStyle = d.color;
+                ctx.setLineDash([15, 10]);
+                const width = w * 0.8;
+                const left = (w - width) / 2;
+                ctx.moveTo(left, d.y);
+                ctx.lineTo(left + width, d.y);
+                ctx.stroke();
+
+                // Label
+                ctx.fillStyle = d.color;
+                ctx.font = 'bold 16px Segoe UI';
+                ctx.textAlign = 'center';
+                ctx.fillText(d.label, cx, d.y - 5);
+            });
+
+            // Trajectory arc (for steering visualization)
+            // This would be updated based on steering angle from CAN
+            if (window.steeringAngle !== undefined) {
+                drawTrajectory(window.steeringAngle);
+            }
+
+            ctx.setLineDash([]);
+        }
+
+        // Draw Trajectory Path
+        function drawTrajectory(angleDeg) {
+            const w = canvas.width;
+            const h = canvas.height;
+            const cx = w / 2;
+            const bottomY = h;
+
+            ctx.beginPath();
+            ctx.strokeStyle = '#00E5FF';
+            ctx.lineWidth = 3;
+            ctx.setLineDash([8, 4]);
+
+            // Simple arc: radius based on angle
+            const maxAngle = 35; // degrees
+            const clampedAngle = Math.max(-maxAngle, Math.min(maxAngle, angleDeg));
+            const radius = h * 1.5; // arbitrary
+
+            const angleRad = (clampedAngle * Math.PI) / 180;
+            const endX = cx + Math.sin(angleRad) * radius;
+            const endY = bottomY - Math.cos(angleRad) * radius;
+
+            ctx.moveTo(cx, bottomY);
+            ctx.quadraticCurveTo(
+                cx + Math.sin(angleRad) * radius * 0.5,
+                bottomY - radius * 0.5,
+                endX, endY
+            );
+            ctx.stroke();
+
+            ctx.setLineDash([]);
+        }
+
+        // Animation Loop for Overlay
+        function animateOverlay() {
+            drawGuidelines();
+            animationFrame = requestAnimationFrame(animateOverlay);
+        }
+
+        // Switch Camera
+        async function switchCamera() {
+            currentFacingMode = currentFacingMode === 'environment' ? 'user' : 'environment';
+            constraints.video.facingMode = { ideal: currentFacingMode };
+            await restartStream();
+        }
+
+        async function restartStream() {
+            if (stream) {
+                stream.getTracks().forEach(t => t.stop());
+            }
+            try {
+                stream = await navigator.mediaDevices.getUserMedia(constraints);
+                video.srcObject = stream;
+                await video.play();
+            } catch (err) {
+                console.error('Restart stream failed:', err);
+            }
+        }
+
+        // Toggle Guidelines
+        function toggleGuidelines() {
+            showGuidelines = !showGuidelines;
+            if (!showGuidelines) ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+
+        // Toggle Night Vision (simple CSS filter)
+        function toggleNightVision() {
+            nightVision = !nightVision;
+            video.style.filter = nightVision
+                ? 'brightness(1.5) contrast(1.2) sepia(1) hue-rotate(180deg) saturate(3)'
+                : 'none';
+        }
+
+        // Capture Photo
+        function capturePhoto() {
+            const captureCanvas = document.createElement('canvas');
+            captureCanvas.width = video.videoWidth;
+            captureCanvas.height = video.videoHeight;
+            const cctx = captureCanvas.getContext('2d');
+            cctx.drawImage(video, 0, 0);
+            if (showGuidelines) drawGuidelinesOnContext(cctx);
+
+            const dataUrl = captureCanvas.toDataURL('image/jpeg', 0.9);
+            const link = document.createElement('a');
+            link.href = dataUrl;
+            link.download = `fuji-cam-${Date.now()}.jpg`;
+            link.click();
+        }
+
+        function drawGuidelinesOnContext(c) {
+            // Same as drawGuidelines but on provided context
+        }
+
+        // Handle Steering Angle from C#
+        window.updateSteeringAngle = function(angle) {
+            window.steeringAngle = angle;
+        };
+
+        // Initialize
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initCamera);
+        } else {
+            initCamera();
+        }
+
+        // Expose to C#
+        window.switchCamera = switchCamera;
+        window.toggleGuidelines = toggleGuidelines;
+        window.toggleNightVision = toggleNightVision;
+        window.capturePhoto = capturePhoto;
+    </script>
+</body>
+</html>

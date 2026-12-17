@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>FujiOS Navigator</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html, body, #map { width: 100%; height: 100%; overflow: hidden; background: #1a1a1a; }
+        body { font-family: 'Segoe UI', sans-serif; color: #fff; touch-action: none; }
+    </style>
+    <!-- MapLibre GL JS -->
+    <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+    <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
+    <!-- MapLibre GL Directions (routing) -->
+    <script src="https://unpkg.com/@maplibre/maplibre-gl-directions@0.14.0/dist/maplibre-gl-directions.js"></script>
+    <link href="https://unpkg.com/@maplibre/maplibre-gl-directions@0.14.0/dist/maplibre-gl-directions.css" rel="stylesheet" />
+    <!-- MapLibre GL Geocoder (search) -->
+    <script src="https://unpkg.com/@maplibre/maplibre-gl-geocoder@1.5.0/dist/maplibre-gl-geocoder.min.js"></script>
+    <link href="https://unpkg.com/@maplibre/maplibre-gl-geocoder@1.5.0/dist/maplibre-gl-geocoder.css" rel="stylesheet" />
+</head>
+<body>
+    <div id="map"></div>
+    <script>
+        // ============================================================
+        // FujiOS MapLibre GL Configuration
+        // Supports offline MBTiles via custom protocol handler
+        // ============================================================
+
+        let map = null;
+        let directions = null;
+        let geocoder = null;
+        let gpsMarker = null;
+        let accuracyCircle = null;
+        let headingArrow = null;
+        let currentLayers = { base: 'osm', overlay: [] };
+
+        // Initialize Map
+        function initMap() {
+            map = new maplibregl.Map({
+                container: 'map',
+                style: getStyle('osm'),  // Default: OSM
+                center: [139.6917, 35.6895],  // Tokyo default
+                zoom: 14,
+                pitch: 0,
+                bearing: 0,
+                antialias: true,
+                preserveDrawingBuffer: false,
+                maxBounds: [[-180, -85], [180, 85]],
+                hash: false
+            });
+
+            // Touch/Interaction Settings
+            map.touchZoomRotate.enable();
+            map.dragPan.enable();
+            map.dragRotate.enable();
+            map.doubleClickZoom.enable();
+            map.keyboard.enable();
+            map.scrollZoom.enable();
+
+            // Add Controls
+            addControls();
+
+            // GPS Bridge (called from C#)
+            window.gpsBridge = {
+                updateLocation: updateGpsLocation,
+                onMapClick: onMapClick
+            };
+
+            map.on('load', () => {
+                console.log('MapLibre loaded');
+                // Add GPS marker layer
+                addGpsLayer();
+
+                // Notify C# that map is ready
+                if (window.chrome && window.chrome.webview) {
+                    window.chrome.webview.postMessage(JSON.stringify({
+                        type: 'mapReady',
+                        bounds: map.getBounds().toArray()
+                    }));
+                }
+            });
+
+            map.on('click', onMapClick);
+        }
+
+        // Get Style Configuration
+        function getStyle(type) {
+            const styles = {
+                osm: {
+                    version: 8,
+                    sources: {
+                        osm: {
+                            type: 'raster',
+                            tiles: [
+                                'https://a.tile.openstreetmap.org/{z}/{x}/{y}.png',
+                                'https://b.tile.openstreetmap.org/{z}/{x}/{y}.png',
+                                'https://c.tile.openstreetmap.org/{z}/{x}/{y}.png'
+                            ],
+                            tileSize: 256,
+                            attribution: '© OpenStreetMap contributors',
+                            maxzoom: 19
+                        }
+                    },
+                    layers: [
+                        { id: 'background', type: 'background', paint: { 'background-color': '#1a1a1a' } },
+                        { id: 'osm', type: 'raster', source: 'osm', minzoom: 0, maxzoom: 19 }
+                    ]
+                },
+                osm_dark: {
+                    version: 8,
+                    sources: {
+                        osm: {
+                            type: 'raster',
+                            tiles: [
+                                'https://tiles.stadiamaps.com/tiles/alidade_smooth_dark/{z}/{x}/{y}{r}.png',
+                                'https://tiles.stadiamaps.com/tiles/alidade_smooth_dark/{z}/{x}/{y}{r}.png'
+                            ],
+                            tileSize: 256,
+                            attribution: '© Stadia Maps, © OpenStreetMap contributors',
+                            maxzoom: 20
+                        }
+                    },
+                    layers: [
+                        { id: 'osm', type: 'raster', source: 'osm' }
+                    ]
+                },
+                satellite: {
+                    version: 8,
+                    sources: {
+                        satellite: {
+                            type: 'raster',
+                            tiles: [
+                                'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'
+                            ],
+                            tileSize: 256,
+                            attribution: '© Esri',
+                            maxzoom: 19
+                        }
+                    },
+                    layers: [
+                        { id: 'satellite', type: 'raster', source: 'satellite' }
+                    ]
+                }
+            };
+            return styles[type] || styles.osm;
+        }
+
+        // Add Navigation Controls
+        function addControls() {
+            // Navigation Control (Zoom/Rotate)
+            map.addControl(new maplibregl.NavigationControl({
+                showCompass: true,
+                showZoom: true,
+                visualizePitch: true
+            }), 'top-right');
+
+            // Scale Control
+            map.addControl(new maplibregl.ScaleControl({
+                maxWidth: 100,
+                unit: 'metric'
+            }), 'bottom-left');
+
+            // Geocoder (Search)
+            geocoder = new MaplibreGeocoder({
+                position: 'top-left',
+                placeholder: 'Search...',
+                limit: 5,
+                zoom: 16,
+                maplibregl: maplibregl,
+                provider: {
+                    forwardGeocode: async (query) => {
+                        // Use Nominatim for free geocoding
+                        const response = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&limit=5`);
+                        const data = await response.json();
+                        return data.map(item => ({
+                            place_name: item.display_name,
+                            center: [parseFloat(item.lon), parseFloat(item.lat)],
+                            place_type: ['place'],
+                            properties: {}
+                        }));
+                    }
+                }
+            });
+            map.addControl(geocoder);
+
+            // Directions (Routing)
+            directions = new MaplibreDirections({
+                unit: 'metric',
+                profile: 'driving',
+                alternatives: true,
+                geometries: 'geojson',
+                steps: true,
+                controls: { instructions: true, profileSwitcher: true }
+            });
+            map.addControl(directions, 'top-left');
+        }
+
+        // Add GPS Layer
+        function addGpsLayer() {
+            // GPS Position Source
+            map.addSource('gps', {
+                type: 'geojson',
+                data: {
+                    type: 'FeatureCollection',
+                    features: []
+                }
+            });
+
+            // Accuracy Circle
+            map.addLayer({
+                id: 'gps-accuracy',
+                type: 'circle',
+                source: 'gps',
+                filter: ['==', '$type', 'Point'],
+                paint: {
+                    'circle-radius': ['interpolate', ['linear'], ['zoom'], 10, 5, 20, 20],
+                    'circle-color': '#0078D4',
+                    'circle-opacity': 0.2,
+                    'circle-stroke-width': 2,
+                    'circle-stroke-color': '#0078D4'
+                }
+            });
+
+            // GPS Marker (Arrow for heading)
+            map.addLayer({
+                id: 'gps-marker',
+                type: 'symbol',
+                source: 'gps',
+                filter: ['==', '$type', 'Point'],
+                layout: {
+                    'icon-image': 'gps-marker',
+                    'icon-size': 1.5,
+                    'icon-allow-overlap': true,
+                    'icon-rotate': ['get', 'heading'],
+                    'icon-rotation-alignment': 'map'
+                }
+            });
+
+            // Add custom marker icon
+            if (!map.hasImage('gps-marker')) {
+                createGpsMarkerIcon();
+            }
+        }
+
+        // Create GPS Marker Icon (SVG)
+        function createGpsMarkerIcon() {
+            const svg = `
+                <svg width="48" height="48" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="24" cy="24" r="20" fill="#0078D4" stroke="#fff" stroke-width="3"/>
+                    <path d="M24 8 L24 16 M24 32 L24 40 M8 24 L16 24 M32 24 L40 24" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+                    <circle cx="24" cy="24" r="8" fill="#fff"/>
+                </svg>
+            `;
+            const img = new Image();
+            img.onload = () => map.addImage('gps-marker', img);
+            img.src = 'data:image/svg+xml;base64,' + btoa(svg);
+        }
+
+        // Update GPS Location (called from C#)
+        function updateGpsLocation(lat, lon, heading) {
+            if (!map) return;
+
+            const feature = {
+                type: 'Feature',
+                geometry: { type: 'Point', coordinates: [lon, lat] },
+                properties: { heading: heading || 0 }
+            };
+
+            map.getSource('gps').setData({
+                type: 'FeatureCollection',
+                features: [feature]
+            });
+
+            // Optionally center map (if not in navigation mode)
+            // map.panTo([lon, lat]);
+        }
+
+        // Map Click Handler
+        function onMapClick(e) {
+            const coords = e.lngLat;
+            console.log('Map clicked:', coords.lng, coords.lat);
+
+            if (window.gpsBridge && window.gpsBridge.onMapClick) {
+                window.gpsBridge.onMapClick(coords.lat, coords.lng);
+            }
+
+            if (window.chrome && window.chrome.webview) {
+                window.chrome.webview.postMessage(JSON.stringify({
+                    type: 'mapClick',
+                    lat: coords.lat,
+                    lng: coords.lng
+                }));
+            }
+        }
+
+        // Toggle Layers (Base Map)
+        function toggleLayers() {
+            const layerOrder = ['osm', 'osm_dark', 'satellite'];
+            const current = currentLayers.base;
+            const idx = layerOrder.indexOf(current);
+            const next = layerOrder[(idx + 1) % layerOrder.length];
+
+            map.setStyle(getStyle(next));
+            currentLayers.base = next;
+
+            // Re-add GPS layer after style change
+            map.once('style.load', () => {
+                addGpsLayer();
+            });
+        }
+
+        // Toggle Route Mode
+        function toggleRouteMode() {
+            if (directions) {
+                directions.setOrigin(null);
+                directions.setDestination(null);
+            }
+        }
+
+        // Search
+        function search(query) {
+            if (geocoder) {
+                geocoder.setInput(query);
+            }
+        }
+
+        // Initialize on DOM Ready
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initMap);
+        } else {
+            initMap();
+        }
+
+        // Expose functions to C#
+        window.updateLocation = updateGpsLocation;
+        window.toggleLayers = toggleLayers;
+        window.toggleRouteMode = toggleRouteMode;
+        window.search = search;
+    </script>
+</body>
+</html>

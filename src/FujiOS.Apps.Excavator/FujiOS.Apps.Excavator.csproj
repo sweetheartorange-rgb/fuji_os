@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
+    <TargetPlatformMinVersion>10.0.19041.0</TargetPlatformMinVersion>
+    <SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <AssemblyName>FujiOS.Apps.Excavator</AssemblyName>
+    <RootNamespace>FujiOS.Apps.Excavator</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\FujiOS.Core\FujiOS.Core.csproj" />
+    <ProjectReference Include="..\FujiOS.Hardware\FujiOS.Hardware.csproj" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="$(CommunityToolkitMvvmVersion)" />
+    <PackageReference Include="CommunityToolkit.WinUI" Version="$(CommunityToolkitWinUIVersion)" />
+    <PackageReference Include="CommunityToolkit.WinUI.Controls" Version="$(CommunityToolkitWinUIVersion)" />
+    <PackageReference Include="LiveChartsCore.SkiaSharpView.WinUI" Version="0.9.15" />
+    <PackageReference Include="SkiaSharp.Views.Windows" Version="3.116.1" />
+  </ItemGroup>
+</Project>

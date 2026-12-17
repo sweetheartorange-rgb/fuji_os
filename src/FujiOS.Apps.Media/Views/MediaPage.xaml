@@ -1,0 +1,117 @@
+<Page
+    x:Class="FujiOS.Apps.Media.Views.MediaPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:FujiOS.Apps.Media.Views"
+    xmlns:vm="using:FujiOS.Apps.Media.ViewModels"
+    xmlns:controls="using:Microsoft.UI.Xaml.Controls"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d"
+    Background="{StaticResource FujiBackgroundBrush}">
+
+    <Page.DataContext>
+        <vm:MediaViewModel />
+    </Page.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />  <!-- Now Playing -->
+            <RowDefinition Height="*" />     <!-- Library/Playlist -->
+            <RowDefinition Height="Auto" />  <!-- Controls -->
+        </Grid.RowDefinitions>
+
+        <!-- Now Playing -->
+        <Border Grid.Row="0"
+            Background="{StaticResource FujiSurfaceBrush}"
+            BorderBrush="{StaticResource FujiBorderBrush}"
+            BorderThickness="0,0,0,1"
+            Padding="{StaticResource FujiSpaceLg}">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+                <Border Grid.Column="0" Width="120" Height="120" CornerRadius="8"
+                    Background="{StaticResource FujiSurfaceVariantBrush}">
+                    <FontIcon Glyph="\uE911" FontSize="48" Foreground="{StaticResource FujiTextSecondaryBrush}" />
+                </Border>
+
+                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="16,0" Spacing="4">
+                    <TextBlock Style="{StaticResource FujiTitleStyle}" Text="{Binding CurrentTrack.Title}" />
+                    <TextBlock Style="{StaticResource FujiSubtitleStyle}" Text="{Binding CurrentTrack.Artist}" Foreground="{StaticResource FujiTextSecondaryBrush}" />
+                    <TextBlock Style="{StaticResource FujiCaptionStyle}" Text="{Binding CurrentTrack.Album}" Foreground="{StaticResource FujiTextDisabledBrush}" />
+                </StackPanel>
+
+                <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="12" Orientation="Horizontal">
+                    <Button Style="{StaticResource CarCircleButtonStyle}" Command="{Binding ShuffleCommand}">
+                        <FontIcon Glyph="\uE8B1" FontSize="20" />
+                    </Button>
+                    <Button Style="{StaticResource CarCircleButtonStyle}" Command="{Binding RepeatCommand}">
+                        <FontIcon Glyph="\uE8EE" FontSize="20" />
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Library/Playlist -->
+        <ScrollViewer Grid.Row="1" Padding="{StaticResource FujiSpaceMd}">
+            <ItemsControl ItemsSource="{Binding Playlist}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:TrackViewModel">
+                        <Button Style="{StaticResource CarWidgetCardStyle}"
+                            Command="{Binding PlayCommand}"
+                            HorizontalAlignment="Stretch"
+                            Padding="16">
+                            <Grid ColumnDefinitions="Auto,*,Auto">
+                                <TextBlock Grid.Column="0" Style="{StaticResource FujiBodyLargeStyle}" Text="{Binding Index}" Width="40" />
+                                <StackPanel Grid.Column="1" Spacing="2">
+                                    <TextBlock Style="{StaticResource FujiBodyStyle}" Text="{Binding Title}" />
+                                    <TextBlock Style="{StaticResource FujiCaptionStyle}" Text="{Binding Artist}" Foreground="{StaticResource FujiTextSecondaryBrush}" />
+                                </StackPanel>
+                                <TextBlock Grid.Column="2" Style="{StaticResource FujiCaptionStyle}" Text="{Binding Duration}" VerticalAlignment="Center" />
+                            </Grid>
+                        </Button>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+
+        <!-- Playback Controls -->
+        <Border Grid.Row="2"
+            Background="{StaticResource FujiSurfaceBrush}"
+            BorderBrush="{StaticResource FujiBorderBrush}"
+            BorderThickness="0,1,0,0"
+            Padding="{StaticResource FujiSpaceMd}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <!-- Progress -->
+                <Slider Grid.Row="0"
+                    Style="{StaticResource CarSliderStyle}"
+                    Value="{Binding Position, Mode=TwoWay}"
+                    Maximum="{Binding Duration}"
+                    Minimum="0"
+                    HorizontalAlignment="Stretch"
+                    Margin="0,0,0,8" />
+
+                <StackPanel Grid.Row="0" Orientation="Horizontal" HorizontalAlignment="Center" Spacing="16" VerticalAlignment="Bottom">
+                    <TextBlock Style="{StaticResource FujiCaptionStyle}" Text="{Binding PositionFormatted}" Width="50" TextAlignment="Right" />
+                    <TextBlock Style="{StaticResource FujiCaptionStyle}" Text="{Binding DurationFormatted}" Width="50" />
+                </StackPanel>
+
+                <!-- Controls -->
+                <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Center" Spacing="24">
+                    <Button Style="{StaticResource CarCircleButtonStyle}" Command="{Binding PreviousCommand}" Width="56" Height="56">
+                        <FontIcon Glyph="\uE892" FontSize="24" />
+                    </Button>
+                    <Button Style="{StaticResource CarCircleButtonStyle}" Command="{Binding PlayPauseCommand}" Width="72" Height="72" Background="{StaticResource FujiPrimaryBrush}">
+                        <FontIcon Glyph="{Binding PlayPauseIcon}" FontSize="28" Foreground="White" />
+                    </Button>
+                    <Button Style="{StaticResource CarCircleButtonStyle}" Command="{Binding NextCommand}" Width="56" Height="56">
+                        <FontIcon Glyph="\uE893" FontSize="24" />
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</Page>

@@ -1,0 +1,120 @@
+<Page
+    x:Class="FujiOS.Shell.Views.PhonePage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:FujiOS.Shell.Views"
+    xmlns:controls="using:Microsoft.UI.Xaml.Controls"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d"
+    Background="{StaticResource FujiBackgroundBrush}">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />  <!-- Status/Keypad -->
+            <RowDefinition Height="*" />     <!-- Call Log/Contacts -->
+        </Grid.RowDefinitions>
+
+        <!-- Call Status / Keypad -->
+        <Border Grid.Row="0"
+            Background="{StaticResource FujiSurfaceBrush}"
+            BorderBrush="{StaticResource FujiBorderBrush}"
+            BorderThickness="0,0,0,1"
+            Padding="{StaticResource FujiSpaceLg}">
+            <StackPanel Spacing="{StaticResource FujiSpaceLg}">
+                <!-- Call Status -->
+                <StackPanel x:Name="CallStatusPanel" Visibility="Collapsed" Spacing="16">
+                    <TextBlock Style="{StaticResource FujiHeadlineStyle}" Text="{Binding CallState}" HorizontalAlignment="Center" />
+                    <TextBlock Style="{StaticResource FujiDisplayStyle}" Text="{Binding CallNumber}" HorizontalAlignment="Center" Foreground="{StaticResource FujiAccentBrush}" />
+                    <TextBlock Style="{StaticResource FujiSubtitleStyle}" Text="{Binding CallDuration}" HorizontalAlignment="Center" Foreground="{StaticResource FujiTextSecondaryBrush}" />
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="32">
+                        <Button Style="{StaticResource CarDangerButtonStyle}" Command="{Binding HangupCommand}" Width="100" Height="100">
+                            <FontIcon Glyph="\uE717" FontSize="36" Foreground="White" />
+                        </Button>
+                        <Button Style="{StaticResource CarPrimaryButtonStyle}" Command="{Binding MuteCommand}" Width="100" Height="100">
+                            <FontIcon Glyph="\uE74F" FontSize="36" Foreground="White" />
+                        </Button>
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- Keypad (when no active call) -->
+                <StackPanel x:Name="KeypadPanel" Spacing="12">
+                    <TextBox x:Name="NumberInput"
+                        Style="{StaticResource CarCardStyle}"
+                        FontSize="32"
+                        TextAlignment="Center"
+                        PlaceholderText="Enter number"
+                        Text="{Binding DialNumber, Mode=TwoWay}" />
+
+                    <UniformGridColumns MinColumnWidth="80" ColumnSpacing="12" RowSpacing="12">
+                        <Button Style="{StaticResource CarCircleButtonStyle}" Width="80" Height="80" FontSize="24" Command="{Binding DialDigitCommand}" CommandParameter="1">1</Button>
+                        <Button Style="{StaticResource CarCircleButtonStyle}" Width="80" Height="80" FontSize="24" Command="{Binding DialDigitCommand}" CommandParameter="2">2</Button>
+                        <Button Style="{StaticResource CarCircleButtonStyle}" Width="80" Height="80" FontSize="24" Command="{Binding DialDigitCommand}" CommandParameter="3">3</Button>
+                        <Button Style="{StaticResource CarCircleButtonStyle}" Width="80" Height="80" FontSize="24" Command="{Binding DialDigitCommand}" CommandParameter="4">4</Button>
+                        <Button Style="{StaticResource CarCircleButtonStyle}" Width="80" Height="80" FontSize="24" Command="{Binding DialDigitCommand}" CommandParameter="5">5</Button>
+                        <Button Style="{StaticResource CarCircleButtonStyle}" Width="80" Height="80" FontSize="24" Command="{Binding DialDigitCommand}" CommandParameter="6">6</Button>
+                        <Button Style="{StaticResource CarCircleButtonStyle}" Width="80" Height="80" FontSize="24" Command="{Binding DialDigitCommand}" CommandParameter="7">7</Button>
+                        <Button Style="{StaticResource CarCircleButtonStyle}" Width="80" Height="80" FontSize="24" Command="{Binding DialDigitCommand}" CommandParameter="8">8</Button>
+                        <Button Style="{StaticResource CarCircleButtonStyle}" Width="80" Height="80" FontSize="24" Command="{Binding DialDigitCommand}" CommandParameter="9">9</Button>
+                        <Button Style="{StaticResource CarCircleButtonStyle}" Width="80" Height="80" FontSize="24" Command="{Binding DialDigitCommand}" CommandParameter="*">*</Button>
+                        <Button Style="{StaticResource CarCircleButtonStyle}" Width="80" Height="80" FontSize="24" Command="{Binding DialDigitCommand}" CommandParameter="0">0</Button>
+                        <Button Style="{StaticResource CarCircleButtonStyle}" Width="80" Height="80" FontSize="24" Command="{Binding DialDigitCommand}" CommandParameter="#">#</Button>
+                    </UniformGridColumns>
+
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="24">
+                        <Button Style="{StaticResource CarDangerButtonStyle}" Command="{Binding BackspaceCommand}" Width="80" Height="80">
+                            <FontIcon Glyph="\uE74D" FontSize="28" Foreground="White" />
+                        </Button>
+                        <Button Style="{StaticResource CarPrimaryButtonStyle}" Command="{Binding CallCommand}" Width="120" Height="80">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <FontIcon Glyph="\uE717" FontSize="24" Foreground="White" />
+                                <TextBlock Style="{StaticResource FujiBodyLargeStyle}" Text="Call" Foreground="White" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <!-- Call Log / Contacts -->
+        <ScrollViewer Grid.Row="1" Padding="{StaticResource FujiSpaceMd}">
+            <StackPanel Spacing="{StaticResource FujiSpaceMd}">
+                <TextBlock Style="{StaticResource FujiTitleStyle}" Text="Recent Calls" />
+                <ListView ItemsSource="{Binding CallHistory}" ItemContainerStyle="{StaticResource CarListViewItemStyle}">
+                    <ListView.ItemTemplate>
+                        <DataTemplate>
+                            <Grid ColumnDefinitions="Auto,*,Auto" VerticalAlignment="Center">
+                                <FontIcon Grid.Column="0" Glyph="\uE717" FontSize="24" Foreground="{Binding TypeColor}" Margin="16,0" />
+                                <StackPanel Grid.Column="1" Spacing="2">
+                                    <TextBlock Style="{StaticResource FujiBodyStyle}" Text="{Binding Name}" />
+                                    <TextBlock Style="{StaticResource FujiCaptionStyle}" Text="{Binding Number}" Foreground="{StaticResource FujiTextSecondaryBrush}" />
+                                </StackPanel>
+                                <TextBlock Grid.Column="2" Style="{StaticResource FujiCaptionStyle}" Text="{Binding Time}" Margin="0,0,16,0" />
+                            </Grid>
+                        </DataTemplate>
+                    </ListView.ItemTemplate>
+                </ListView>
+
+                <TextBlock Style="{StaticResource FujiTitleStyle}" Text="Contacts" Margin="0,24,0,0" />
+                <ListView ItemsSource="{Binding Contacts}" ItemContainerStyle="{StaticResource CarListViewItemStyle}">
+                    <ListView.ItemTemplate>
+                        <DataTemplate>
+                            <Grid ColumnDefinitions="Auto,*,Auto" VerticalAlignment="Center">
+                                <Border Grid.Column="0" Width="56" Height="56" CornerRadius="28" Background="{StaticResource FujiPrimaryBrush}">
+                                    <TextBlock Style="{StaticResource FujiSubtitleStyle}" Text="{Binding Initials}" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="White" />
+                                </Border>
+                                <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center" Margin="16,0">
+                                    <TextBlock Style="{StaticResource FujiBodyStyle}" Text="{Binding Name}" />
+                                    <TextBlock Style="{StaticResource FujiCaptionStyle}" Text="{Binding Phone}" Foreground="{StaticResource FujiTextSecondaryBrush}" />
+                                </StackPanel>
+                                <Button Grid.Column="2" Style="{StaticResource CarCircleButtonStyle}" Width="48" Height="48" Command="{Binding DataContext.CallContactCommand, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=Page}}" CommandParameter="{Binding}">
+                                    <FontIcon Glyph="\uE717" FontSize="20" />
+                                </Button>
+                            </Grid>
+                        </DataTemplate>
+                    </ListView.ItemTemplate>
+                </ListView>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</Page>

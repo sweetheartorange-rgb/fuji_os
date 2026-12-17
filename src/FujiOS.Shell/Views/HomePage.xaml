@@ -1,0 +1,120 @@
+<Page
+    x:Class="FujiOS.Shell.Views.HomePage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:FujiOS.Shell.Views"
+    xmlns:vm="using:FujiOS.Shell.ViewModels"
+    xmlns:controls="using:Microsoft.UI.Xaml.Controls"
+    xmlns:converters="using:FujiOS.Shell.Converters"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d"
+    Background="{StaticResource FujiBackgroundBrush}">
+
+    <Page.DataContext>
+        <vm:HomeViewModel />
+    </Page.DataContext>
+
+    <Page.Resources>
+        <converters:BoolToVisibilityConverter x:Key="BoolToVis" />
+        <converters:TemperatureToColorConverter x:Key="TempToColor" />
+        <converters:RpmToColorConverter x:Key="RpmToColor" />
+        <converters:PressureToColorConverter x:Key="PressureToColor" />
+        <converters:BatteryToColorConverter x:Key="BatteryToColor" />
+    </Page.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />  <!-- Header -->
+            <RowDefinition Height="*" />     <!-- Widget Grid -->
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <Border Grid.Row="0"
+            Background="{StaticResource FujiSurfaceBrush}"
+            BorderBrush="{StaticResource FujiBorderBrush}"
+            BorderThickness="0,0,0,1"
+            Padding="{StaticResource FujiSpaceMd}">
+            <StackPanel Orientation="Horizontal" Spacing="{StaticResource FujiSpaceLg}">
+                <TextBlock Style="{StaticResource FujiHeadlineStyle}" Text="FujiOS" VerticalAlignment="Center" />
+                <TextBlock Style="{StaticResource FujiSubtitleStyle}" Text="Home" VerticalAlignment="Center"
+                    Foreground="{StaticResource FujiTextSecondaryBrush}" />
+            </StackPanel>
+        </Border>
+
+        <!-- Widget Grid -->
+        <ScrollViewer Grid.Row="1"
+            VerticalScrollBarVisibility="Auto"
+            HorizontalScrollBarVisibility="Disabled"
+            Padding="{StaticResource FujiSpaceMd}">
+            <ItemsControl x:Name="WidgetGrid"
+                ItemsSource="{Binding Widgets}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <controls:UniformGridColumns
+                            MinColumnWidth="180"
+                            MaxColumnWidth="220"
+                            ColumnSpacing="{StaticResource FujiSpaceMd}"
+                            RowSpacing="{StaticResource FujiSpaceMd}" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:WidgetViewModel">
+                        <Button Style="{StaticResource CarWidgetCardStyle}"
+                            Command="{Binding LaunchCommand}"
+                            ToolTipService.ToolTip="{Binding Description}">
+                            <Grid RowDefinitions="Auto,Auto,Auto,*">
+                                <!-- Icon -->
+                                <FontIcon Grid.Row="0"
+                                    Glyph="{Binding Icon}"
+                                    FontSize="36"
+                                    Foreground="{Binding IconColor}"
+                                    HorizontalAlignment="Center"
+                                    Margin="0,0,0,8" />
+
+                                <!-- Title -->
+                                <TextBlock Grid.Row="1"
+                                    Style="{StaticResource FujiSubtitleStyle}"
+                                    Text="{Binding Title}"
+                                    HorizontalAlignment="Center"
+                                    TextWrapping="Wrap" />
+
+                                <!-- Live Value -->
+                                <StackPanel Grid.Row="2"
+                                    Orientation="Horizontal"
+                                    HorizontalAlignment="Center"
+                                    Spacing="4"
+                                    Margin="0,8,0,0"
+                                    Visibility="{Binding HasLiveValue, Converter={StaticResource BoolToVis}}">
+                                    <TextBlock Style="{StaticResource FujiGaugeValueStyle}"
+                                        FontSize="28"
+                                        Text="{Binding LiveValue}"
+                                        Foreground="{Binding LiveValueColor}" />
+                                    <TextBlock Style="{StaticResource FujiSubtitleStyle}"
+                                        VerticalAlignment="Bottom"
+                                        Margin="0,0,0,8"
+                                        Text="{Binding LiveUnit}"
+                                        Foreground="{StaticResource FujiTextSecondaryBrush}" />
+                                </StackPanel>
+
+                                <!-- Status Badge -->
+                                <Border Grid.Row="3"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Bottom"
+                                    Margin="0,12,0,0"
+                                    Padding="8,2"
+                                    CornerRadius="{StaticResource FujiCornerRadiusRound}"
+                                    Background="{Binding StatusColor}"
+                                    Visibility="{Binding HasStatus, Converter={StaticResource BoolToVis}}">
+                                    <TextBlock Style="{StaticResource FujiCaptionStyle}"
+                                        Text="{Binding StatusText}"
+                                        Foreground="White" />
+                                </Border>
+                            </Grid>
+                        </Button>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+    </Grid>
+</Page>

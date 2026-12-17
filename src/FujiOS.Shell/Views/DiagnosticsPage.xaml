@@ -1,0 +1,85 @@
+<Page
+    x:Class="FujiOS.Shell.Views.DiagnosticsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:FujiOS.Shell.Views"
+    xmlns:vm="using:FujiOS.Shell.ViewModels"
+    xmlns:controls="using:Microsoft.UI.Xaml.Controls"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d"
+    Background="{StaticResource FujiBackgroundBrush}">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="{StaticResource FujiSpaceMd}">
+        <StackPanel Spacing="{StaticResource FujiSpaceLg}">
+
+            <!-- CAN Bus Stats -->
+            <Border Style="{StaticResource CarCardStyle}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource FujiTitleStyle}" Text="CAN Bus Diagnostics" Margin="0,0,0,16" />
+                    <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto,Auto,Auto">
+                        <TextBlock Grid.Row="0" Grid.Column="0" Style="{StaticResource FujiBodyStyle}" Text="State:" />
+                        <TextBlock Grid.Row="0" Grid.Column="1" Style="{StaticResource FujiBodyStyle}" Text="{Binding CanBusState}" Foreground="{Binding CanBusState, Converter={StaticResource ConnStateToColor}}" />
+                        <TextBlock Grid.Row="1" Grid.Column="0" Style="{StaticResource FujiBodyStyle}" Text="Frames/sec:" />
+                        <TextBlock Grid.Row="1" Grid.Column="1" Style="{StaticResource FujiBodyStyle}" Text="{Binding CanFramesPerSec, FallbackValue='0'}" />
+                        <TextBlock Grid.Row="2" Grid.Column="0" Style="{StaticResource FujiBodyStyle}" Text="Total Frames:" />
+                        <TextBlock Grid.Row="2" Grid.Column="1" Style="{StaticResource FujiBodyStyle}" Text="{Binding CanTotalFrames, FallbackValue='0'}" />
+                        <TextBlock Grid.Row="3" Grid.Column="0" Style="{StaticResource FujiBodyStyle}" Text="Errors:" />
+                        <TextBlock Grid.Row="3" Grid.Column="1" Style="{StaticResource FujiBodyStyle}" Text="{Binding CanErrors, FallbackValue='0'}" Foreground="#FF1744" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- Signal Quality Grid -->
+            <Border Style="{StaticResource CarCardStyle}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource FujiTitleStyle}" Text="Signal Quality" Margin="0,0,0,16" />
+                    <ItemsControl ItemsSource="{Binding SignalQualities}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid ColumnDefinitions="Auto,*,Auto,Auto" Margin="0,4">
+                                    <TextBlock Grid.Column="0" Style="{StaticResource FujiBodyStyle}" Text="{Binding Name}" Width="160" />
+                                    <controls:ProgressBar Grid.Column="1" VerticalAlignment="Center" Height="8"
+                                        Value="{Binding QualityPercent}" Maximum="100"
+                                        Foreground="{Binding Quality, Converter={StaticResource SignalQualityToColor}}" />
+                                    <TextBlock Grid.Column="2" Style="{StaticResource FujiCaptionStyle}" Text="{Binding LastUpdate, StringFormat='HH:mm:ss'}" Width="80" />
+                                    <FontIcon Grid.Column="3" Glyph="{Binding Quality, Converter={StaticResource SignalQualityToIcon}}" FontSize="16"
+                                        Foreground="{Binding Quality, Converter={StaticResource SignalQualityToColor}}" />
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <!-- Raw CAN Log -->
+            <Border Style="{StaticResource CarCardStyle}">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal" Spacing="12" Margin="0,0,0,8">
+                        <TextBlock Style="{StaticResource FujiTitleStyle}" Text="Raw CAN Log (Last 100)" VerticalAlignment="Center" />
+                        <Button Style="{StaticResource CarSecondaryButtonStyle}" Command="{Binding ClearLogCommand}">
+                            <FontIcon Glyph="\uE74D" FontSize="16" /> <!-- Clear -->
+                        </Button>
+                        <Button Style="{StaticResource CarSecondaryButtonStyle}" Command="{Binding ExportLogCommand}">
+                            <FontIcon Glyph="\uE8E5" FontSize="16" /> <!-- Save -->
+                        </Button>
+                    </StackPanel>
+                    <ListView ItemsSource="{Binding CanLog}" MaxHeight="400"
+                        ItemContainerStyle="{StaticResource CarListViewItemStyle}">
+                        <ListView.ItemTemplate>
+                            <DataTemplate>
+                                <Grid ColumnDefinitions="Auto,Auto,*,Auto">
+                                    <TextBlock Grid.Column="0" Style="{StaticResource FujiCaptionStyle}" Text="{Binding Timestamp, StringFormat='HH:mm:ss.fff'}" Width="100" />
+                                    <TextBlock Grid.Column="1" Style="{StaticResource FujiCaptionStyle}" Text="{Binding CanIdHex}" Width="100" Foreground="#FFD600" />
+                                    <TextBlock Grid.Column="2" Style="{StaticResource FujiCaptionStyle}" Text="{Binding DataHex}" FontFamily="Consolas" />
+                                    <TextBlock Grid.Column="3" Style="{StaticResource FujiCaptionStyle}" Text="{Binding Dlc}" Width="40" TextAlignment="Right" />
+                                </Grid>
+                            </DataTemplate>
+                        </ListView.ItemTemplate>
+                    </ListView>
+                </StackPanel>
+            </Border>
+
+        </StackPanel>
+    </ScrollViewer>
+</Page>

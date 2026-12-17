@@ -1,0 +1,358 @@
+<Page
+    x:Class="FujiOS.Shell.Views.ShellPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:FujiOS.Shell.Views"
+    xmlns:vm="using:FujiOS.Shell.ViewModels"
+    xmlns:controls="using:Microsoft.UI.Xaml.Controls"
+    xmlns:converters="using:FujiOS.Shell.Converters"
+    xmlns:core="using:FujiOS.Core.Models"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d"
+    Background="{StaticResource FujiBackgroundBrush}"
+    Loaded="OnLoaded"
+    Unloaded="OnUnloaded">
+
+    <Page.DataContext>
+        <vm:ShellViewModel />
+    </Page.DataContext>
+
+    <Page.Resources>
+        <converters:BoolToVisibilityConverter x:Key="BoolToVis" />
+        <converters:ConnectionStateToColorConverter x:Key="ConnStateToColor" />
+        <converters:SignalQualityToColorConverter x:Key="SignalQualityToColor" />
+        <converters:BatteryToIconConverter x:Key="BatteryToIcon" />
+        <converters:BatteryToColorConverter x:Key="BatteryToColor" />
+    </Page.Resources>
+
+    <Grid>
+        <!-- Main Content Area -->
+        <Grid.RowDefinitions>
+            <RowDefinition Height="48" />    <!-- Status Bar -->
+            <RowDefinition Height="*" />      <!-- Content -->
+            <RowDefinition Height="96" />     <!-- Bottom Dock -->
+        </Grid.RowDefinitions>
+
+        <!-- ============================================================
+             STATUS BAR (Top)
+             ============================================================ -->
+        <Border Grid.Row="0"
+            Background="{StaticResource CarStatusBarBackgroundBrush}"
+            BorderBrush="{StaticResource FujiBorderBrush}"
+            BorderThickness="0,0,0,1">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />   <!-- Left: Time -->
+                    <ColumnDefinition Width="*" />      <!-- Center: Status Icons -->
+                    <ColumnDefinition Width="Auto" />   <!-- Right: System -->
+                </Grid.ColumnDefinitions>
+
+                <!-- Time -->
+                <TextBlock x:Name="TimeText"
+                    Grid.Column="0"
+                    Style="{StaticResource FujiSubtitleStyle}"
+                    Foreground="{StaticResource FujiTextPrimaryBrush}"
+                    Margin="{StaticResource FujiSpaceMd},0"
+                    VerticalAlignment="Center"
+                    Text="00:00" />
+
+                <!-- Connection Status Icons -->
+                <StackPanel Grid.Column="1"
+                    Orientation="Horizontal"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Spacing="16">
+                    <!-- CAN Bus -->
+                    <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                        <FontIcon Glyph="\uE7A1" FontSize="16" /> <!-- Link -->
+                        <Ellipse Width="8" Height="8" VerticalAlignment="Center"
+                            Fill="{Binding CanBusState, Converter={StaticResource ConnStateToColor}}"
+                            ToolTipService.ToolTip="CAN Bus: {Binding CanBusState}" />
+                    </StackPanel>
+
+                    <!-- GPS -->
+                    <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                        <FontIcon Glyph="\uE707" FontSize="16" /> <!-- Location -->
+                        <Ellipse Width="8" Height="8" VerticalAlignment="Center"
+                            Fill="{Binding GpsState, Converter={StaticResource ConnStateToColor}}"
+                            ToolTipService.ToolTip="GPS: {Binding GpsState}" />
+                    </StackPanel>
+
+                    <!-- Bluetooth -->
+                    <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                        <FontIcon Glyph="\uE702" FontSize="16" /> <!-- Bluetooth -->
+                        <Ellipse Width="8" Height="8" VerticalAlignment="Center"
+                            Fill="{Binding BluetoothState, Converter={StaticResource ConnStateToColor}}"
+                            ToolTipService.ToolTip="Bluetooth: {Binding BluetoothState}" />
+                    </StackPanel>
+
+                    <!-- WiFi -->
+                    <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                        <FontIcon Glyph="\uE701" FontSize="16" /> <!-- WiFi -->
+                        <Ellipse Width="8" Height="8" VerticalAlignment="Center"
+                            Fill="{Binding WifiState, Converter={StaticResource ConnStateToColor}}"
+                            ToolTipService.ToolTip="WiFi: {Binding WifiState}" />
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- Right Side: Battery, Ignition, Settings -->
+                <StackPanel Grid.Column="2"
+                    Orientation="Horizontal"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Center"
+                    Spacing="12"
+                    Margin="0,0,16,0">
+
+                    <!-- Battery -->
+                    <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                        <FontIcon x:Name="BatteryIcon"
+                            Glyph="{Binding BatteryPercent, Converter={StaticResource BatteryToIcon}}"
+                            FontSize="18"
+                            Foreground="{Binding BatteryPercent, Converter={StaticResource BatteryToColor}}" />
+                        <TextBlock Style="{StaticResource FujiCaptionStyle}"
+                            Text="{Binding BatteryPercent, Converter={StaticResource DoubleToPercentageConverter}}"
+                            VerticalAlignment="Center" />
+                    </StackPanel>
+
+                    <!-- Ignition Status -->
+                    <Border x:Name="IgnitionIndicator"
+                        Width="12" Height="12"
+                        CornerRadius="6"
+                        Background="{Binding IsIgnitionOn, Converter={StaticResource BoolToVis}, ConverterParameter=#00E676|#FF1744}"
+                        VerticalAlignment="Center"
+                        ToolTipService.ToolTip="Ignition: {Binding IsIgnitionOn}" />
+
+                    <!-- Quick Settings Button -->
+                    <Button Style="{StaticResource CarCircleButtonStyle}"
+                        Click="OnQuickSettingsClick"
+                        ToolTipService.ToolTip="Quick Settings">
+                        <FontIcon Glyph="\uE713" FontSize="20" /> <!-- Settings -->
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- ============================================================
+             CONTENT FRAME
+             ============================================================ -->
+        <Frame x:Name="ContentFrame"
+            Grid.Row="1"
+            Background="{StaticResource FujiBackgroundBrush}"
+            NavigationUIVisibility="Hidden" />
+
+        <!-- ============================================================
+             BOTTOM DOCK (Persistent Navigation)
+             ============================================================ -->
+        <Border Grid.Row="2"
+            Background="{StaticResource CarDockBackgroundBrush}"
+            BorderBrush="{StaticResource FujiBorderBrush}"
+            BorderThickness="0,1,0,0">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />  <!-- Center cluster -->
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Left Apps -->
+                <StackPanel Grid.Column="0"
+                    Orientation="Horizontal"
+                    HorizontalAlignment="Left"
+                    VerticalAlignment="Center"
+                    Spacing="8"
+                    Margin="16,0,0,0">
+                    <Button Style="{StaticResource CarDockItemStyle}"
+                        Click="OnNavHomeClick"
+                        ToolTipService.ToolTip="Home">
+                        <StackPanel Orientation="Vertical" Spacing="4" HorizontalAlignment="Center">
+                            <FontIcon Glyph="\uE80F" FontSize="28" /> <!-- Home -->
+                            <TextBlock Style="{StaticResource FujiCaptionStyle}" Text="Home" />
+                        </StackPanel>
+                    </Button>
+
+                    <Button Style="{StaticResource CarDockItemStyle}"
+                        Click="OnNavMapClick"
+                        ToolTipService.ToolTip="Navigation">
+                        <StackPanel Orientation="Vertical" Spacing="4" HorizontalAlignment="Center">
+                            <FontIcon Glyph="\uE707" FontSize="28" /> <!-- Map -->
+                            <TextBlock Style="{StaticResource FujiCaptionStyle}" Text="Nav" />
+                        </StackPanel>
+                    </Button>
+
+                    <Button Style="{StaticResource CarDockItemStyle}"
+                        Click="OnNavMediaClick"
+                        ToolTipService.ToolTip="Media">
+                        <StackPanel Orientation="Vertical" Spacing="4" HorizontalAlignment="Center">
+                            <FontIcon Glyph="\uE911" FontSize="28" /> <!-- Music -->
+                            <TextBlock Style="{StaticResource FujiCaptionStyle}" Text="Media" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+
+                <!-- Center: Excavator (Primary) + Voice -->
+                <StackPanel Grid.Column="1"
+                    Orientation="Horizontal"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Spacing="16">
+
+                    <!-- Main App: Excavator (Larger) -->
+                    <Button x:Name="ExcavatorDockBtn"
+                        Style="{StaticResource CarDockItemStyle}"
+                        Click="OnNavExcavatorClick"
+                        ToolTipService.ToolTip="Excavator Monitor"
+                        Width="100" Height="100"
+                        CornerRadius="16">
+                        <StackPanel Orientation="Vertical" Spacing="6" HorizontalAlignment="Center">
+                            <FontIcon Glyph="\uE94B" FontSize="36" Foreground="{StaticResource FujiAccentBrush}" /> <!-- Construction -->
+                            <TextBlock Style="{StaticResource FujiSubtitleStyle}" Text="E37" />
+                        </StackPanel>
+                    </Button>
+
+                    <!-- Voice Assistant -->
+                    <Button Style="{StaticResource CarCircleButtonStyle}"
+                        Click="OnVoiceClick"
+                        ToolTipService.ToolTip="Voice Command"
+                        Background="{StaticResource FujiPrimaryBrush}">
+                        <FontIcon Glyph="\uE727" FontSize="24" Foreground="White" /> <!-- Microphone -->
+                    </Button>
+                </StackPanel>
+
+                <!-- Right Apps -->
+                <StackPanel Grid.Column="2"
+                    Orientation="Horizontal"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Center"
+                    Spacing="8"
+                    Margin="0,0,16,0">
+                    <Button Style="{StaticResource CarDockItemStyle}"
+                        Click="OnNavCameraClick"
+                        ToolTipService.ToolTip="Camera">
+                        <StackPanel Orientation="Vertical" Spacing="4" HorizontalAlignment="Center">
+                            <FontIcon Glyph="\uE722" FontSize="28" /> <!-- Camera -->
+                            <TextBlock Style="{StaticResource FujiCaptionStyle}" Text="Cam" />
+                        </StackPanel>
+                    </Button>
+
+                    <Button Style="{StaticResource CarDockItemStyle}"
+                        Click="OnNavPhoneClick"
+                        ToolTipService.ToolTip="Phone">
+                        <StackPanel Orientation="Vertical" Spacing="4" HorizontalAlignment="Center">
+                            <FontIcon Glyph="\uE717" FontSize="28" /> <!-- Phone -->
+                            <TextBlock Style="{StaticResource FujiCaptionStyle}" Text="Phone" />
+                        </StackPanel>
+                    </Button>
+
+                    <Button Style="{StaticResource CarDockItemStyle}"
+                        Click="OnNavSettingsClick"
+                        ToolTipService.ToolTip="Settings">
+                        <StackPanel Orientation="Vertical" Spacing="4" HorizontalAlignment="Center">
+                            <FontIcon Glyph="\uE713" FontSize="28" /> <!-- Settings -->
+                            <TextBlock Style="{StaticResource FujiCaptionStyle}" Text="Setup" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- ============================================================
+             QUICK SETTINGS FLYOUT (Overlay)
+             ============================================================ -->
+        <controls:Flyout x:Name="QuickSettingsFlyout"
+            Placement="TopEdgeAlignedRight"
+            ShowMode="Standard">
+            <Border Style="{StaticResource CarCardStyle}"
+                Width="360"
+                MaxHeight="500">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Spacing="{StaticResource FujiSpaceMd}">
+                        <!-- Header -->
+                        <TextBlock Style="{StaticResource FujiTitleStyle}" Text="Quick Settings" />
+
+                        <!-- Brightness -->
+                        <StackPanel Spacing="8">
+                            <TextBlock Style="{StaticResource FujiSubtitleStyle}" Text="Brightness" />
+                            <Slider Style="{StaticResource CarSliderStyle}"
+                                Value="{Binding Brightness, Mode=TwoWay}"
+                                Minimum="0" Maximum="1"
+                                StepFrequency="0.05" />
+                        </StackPanel>
+
+                        <!-- Volume -->
+                        <StackPanel Spacing="8">
+                            <TextBlock Style="{StaticResource FujiSubtitleStyle}" Text="Volume" />
+                            <Slider Style="{StaticResource CarSliderStyle}"
+                                Value="{Binding Volume, Mode=TwoWay}"
+                                Minimum="0" Maximum="1"
+                                StepFrequency="0.05" />
+                        </StackPanel>
+
+                        <!-- Divider -->
+                        <Rectangle Style="{StaticResource CarSplitViewDividerStyle}"
+                            Height="1" Margin="0,8" />
+
+                        <!-- WiFi Toggle -->
+                        <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                            <FontIcon Glyph="\uE701" FontSize="24" />
+                            <StackPanel VerticalAlignment="Center" Spacing="2">
+                                <TextBlock Style="{StaticResource FujiBodyStyle}" Text="WiFi" />
+                                <TextBlock Style="{StaticResource FujiCaptionStyle}"
+                                    Text="{Binding WifiSsid, FallbackValue='Not connected'}" />
+                            </StackPanel>
+                            <controls:ToggleSwitch Style="{StaticResource CarToggleSwitchStyle}"
+                                IsOn="{Binding WifiEnabled, Mode=TwoWay}" />
+                        </StackPanel>
+
+                        <!-- Bluetooth Toggle -->
+                        <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                            <FontIcon Glyph="\uE702" FontSize="24" />
+                            <StackPanel VerticalAlignment="Center" Spacing="2">
+                                <TextBlock Style="{StaticResource FujiBodyStyle}" Text="Bluetooth" />
+                                <TextBlock Style="{StaticResource FujiCaptionStyle}"
+                                    Text="{Binding BluetoothDevice, FallbackValue='Disconnected'}" />
+                            </StackPanel>
+                            <controls:ToggleSwitch Style="{StaticResource CarToggleSwitchStyle}"
+                                IsOn="{Binding BluetoothEnabled, Mode=TwoWay}" />
+                        </StackPanel>
+
+                        <!-- Night Mode Toggle -->
+                        <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                            <FontIcon Glyph="\uE708" FontSize="24" /> <!-- Dark mode -->
+                            <StackPanel VerticalAlignment="Center" Spacing="2">
+                                <TextBlock Style="{StaticResource FujiBodyStyle}" Text="Night Mode" />
+                                <TextBlock Style="{StaticResource FujiCaptionStyle}" Text="Auto / Manual" />
+                            </StackPanel>
+                            <controls:ToggleSwitch Style="{StaticResource CarToggleSwitchStyle}"
+                                IsOn="{Binding NightMode, Mode=TwoWay}" />
+                        </StackPanel>
+
+                        <!-- Divider -->
+                        <Rectangle Style="{StaticResource CarSplitViewDividerStyle}"
+                            Height="1" Margin="0,8" />
+
+                        <!-- System Buttons -->
+                        <Button Style="{StaticResource CarPrimaryButtonStyle}"
+                            Click="OnOpenSettingsClick"
+                            HorizontalAlignment="Stretch">
+                            <StackPanel Orientation="Horizontal" Spacing="12">
+                                <FontIcon Glyph="\uE713" FontSize="20" />
+                                <TextBlock Style="{StaticResource FujiBodyLargeStyle}" Text="Open Settings" />
+                            </StackPanel>
+                        </Button>
+
+                        <Button Style="{StaticResource CarSecondaryButtonStyle}"
+                            Click="OnKioskExitClick"
+                            HorizontalAlignment="Stretch"
+                            Visibility="Collapsed">  <!-- Hidden in production -->
+                            <StackPanel Orientation="Horizontal" Spacing="12">
+                                <FontIcon Glyph="\uE711" FontSize="20" />
+                                <TextBlock Style="{StaticResource FujiBodyLargeStyle}" Text="Exit Kiosk (Dev)" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </controls:Flyout>
+    </Grid>
+</Page>

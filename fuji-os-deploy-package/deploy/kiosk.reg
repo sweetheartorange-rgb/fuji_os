@@ -1,0 +1,152 @@
+Windows Registry Editor Version 5.00
+
+; ============================================================
+; FujiOS Kiosk Registry Settings
+; Apply with: reg import kiosk.reg (requires Admin)
+; ============================================================
+
+; -----------------------------------------------------------------------------
+; Custom Shell & AutoLogon (set by install-kiosk.ps1)
+; -----------------------------------------------------------------------------
+[HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon]
+"Shell"="C:\\Program Files\\FujiOS\\FujiOS.Shell.exe"
+"AutoAdminLogon"="1"
+"DefaultUserName"="kioskuser"
+"DefaultPassword"="changeme"
+"ForceAutoLogon"="1"
+
+; -----------------------------------------------------------------------------
+; Disable Fast Startup
+; -----------------------------------------------------------------------------
+[HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Session Manager\Power]
+"HiberbootEnabled"=dword:00000000
+
+; -----------------------------------------------------------------------------
+; Windows Update - Disable via Policy
+; -----------------------------------------------------------------------------
+[HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU]
+"NoAutoUpdate"=dword:00000001
+"AUOptions"=dword:00000001
+"ScheduledInstallDay"=dword:00000000
+"ScheduledInstallTime"=dword:00000003
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\WindowsUpdate\UX\Settings]
+"FlightSettingsMaxPauseDays"=dword:00000e2a
+
+; -----------------------------------------------------------------------------
+; Cortana - Disable
+; -----------------------------------------------------------------------------
+[HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\Windows Search]
+"AllowCortana"=dword:00000000
+
+; -----------------------------------------------------------------------------
+; Edge - Disable Auto-start
+; -----------------------------------------------------------------------------
+[HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Edge]
+"AutoLaunchProtocolsAtStartup"=dword:00000000
+"RestoreOnStartup"=dword:00000000
+
+; -----------------------------------------------------------------------------
+; Tips & Suggestions - Disable
+; -----------------------------------------------------------------------------
+[HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\CurrentVersion\ContentDeliveryManager]
+"SubscribedContent-310093Enabled"=dword:00000000
+"SoftLandingEnabled"=dword:00000000
+"PreInstalledAppsEnabled"=dword:00000000
+"OemPreInstalledAppsEnabled"=dword:00000000
+
+; -----------------------------------------------------------------------------
+; Game Bar - Disable
+; -----------------------------------------------------------------------------
+[HKEY_CURRENT_USER\SOFTWARE\Microsoft\GameBar]
+"AllowAutoGameMode"=dword:00000000
+"ShowStartupPanel"=dword:00000000
+"GameDVR_Enabled"=dword:00000000
+
+; -----------------------------------------------------------------------------
+; Lock Screen - Disable
+; -----------------------------------------------------------------------------
+[HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\Personalization]
+"NoLockScreen"=dword:00000001
+
+; -----------------------------------------------------------------------------
+; Action Center - Disable
+; -----------------------------------------------------------------------------
+[HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\CurrentVersion\Action Center]
+"Enabled"=dword:00000000
+
+; -----------------------------------------------------------------------------
+; Windows Spotlight - Disable
+; -----------------------------------------------------------------------------
+[HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\CurrentVersion\ContentDeliveryManager]
+"SubscribedContent-338387Enabled"=dword:00000000
+"SubscribedContent-338389Enabled"=dword:00000000
+
+; -----------------------------------------------------------------------------
+; Privacy - Disable Telemetry (Basic only)
+; -----------------------------------------------------------------------------
+[HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\DataCollection]
+"AllowTelemetry"=dword:00000001
+
+; -----------------------------------------------------------------------------
+; Power - High Performance, No Sleep
+; -----------------------------------------------------------------------------
+[HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Power\User\PowerSchemes\ActivePowerScheme]
+; Set via powercfg in script
+
+; -----------------------------------------------------------------------------
+; Explorer - Hide Taskbar, Start Menu (Kiosk)
+; -----------------------------------------------------------------------------
+[HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced]
+"TaskbarGlomLevel"=dword:00000001
+"TaskbarSmallIcons"=dword:00000001
+"ShowTaskViewButton"=dword:00000000
+"Start_ShowMostUsed"=dword:00000000
+"Start_ShowRecentItems"=dword:00000000
+
+[HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\StuckRects3]
+; Taskbar hidden - set by script
+
+; -----------------------------------------------------------------------------
+; Tablet Mode - Force On (for touch)
+; -----------------------------------------------------------------------------
+[HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\CurrentVersion\ImmersiveShell]
+"TabletMode"=dword:00000001
+
+; -----------------------------------------------------------------------------
+; Touch Keyboard - Auto-show
+; -----------------------------------------------------------------------------
+[HKEY_CURRENT_USER\SOFTWARE\Microsoft\TabletTip\1.7]
+"EnableDesktopModeAutoInvoke"=dword:00000001
+
+; -----------------------------------------------------------------------------
+; USB Selective Suspend - Disable (for BLE/Serial devices)
+; -----------------------------------------------------------------------------
+[HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\USB]
+"DisableSelectiveSuspend"=dword:00000001
+
+; -----------------------------------------------------------------------------
+; Bluetooth - Allow connections without pairing prompt (for known devices)
+; -----------------------------------------------------------------------------
+[HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\BTHPORT\Parameters]
+"DisableAuthentication"=dword:00000001
+
+; -----------------------------------------------------------------------------
+; Network - Disable Network Discovery Prompts
+; -----------------------------------------------------------------------------
+[HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\NetworkList\NewNetworks]
+"*\"=dword:00000001
+
+; -----------------------------------------------------------------------------
+; App Execution Aliases - Disable
+; -----------------------------------------------------------------------------
+[HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\CurrentVersion\AppExecutionAliases]
+"MicrosoftEdge.exe"=dword:00000000
+
+; -----------------------------------------------------------------------------
+; FujiOS Specific
+; -----------------------------------------------------------------------------
+[HKEY_LOCAL_MACHINE\SOFTWARE\FujiOS]
+"Version"="1.0.0"
+"InstallDate"=""
+"KioskMode"=dword:00000001

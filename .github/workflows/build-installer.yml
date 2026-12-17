@@ -1,0 +1,179 @@
+name: Build FujiOS Installer
+
+on:
+  push:
+    tags:
+      - 'v*'
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version (e.g., 1.0.0)'
+        required: true
+        default: '1.0.0'
+      sign:
+        description: 'Sign with certificate'
+        required: false
+        default: 'false'
+
+env:
+  SOLUTION_FILE: FujiOS.sln
+  INSTALLER_PROJECT: installer/Installer.csproj
+  DOTNET_VERSION: '8.0.x'
+
+jobs:
+  build-installer:
+    name: Build Installer (Windows)
+    runs-on: windows-latest
+    timeout-minutes: 30
+
+    permissions:
+      contents: write
+      packages: write
+      attestations: write
+      id-token: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+          cache: true
+
+      - name: Setup MSBuild
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Restore dependencies
+        run: dotnet restore ${{ env.SOLUTION_FILE }}
+
+      - name: Build FujiOS.Shell (Release)
+        run: |
+          dotnet publish src/FujiOS.Shell/FujiOS.Shell.csproj `
+            -c Release -r win-x64 --self-contained true `
+            -p:PublishSingleFile=false -p:PublishTrimmed=false `
+            -o ./publish/FujiOS
+
+      - name: Verify FujiOS.Shell.exe
+        run: |
+          $exe = "./publish/FujiOS/FujiOS.Shell.exe"
+          if (Test-Path $exe) {
+            $ver = (Get-Item $exe).VersionInfo.FileVersion
+            Write-Host "FujiOS.Shell.exe version: $ver"
+          } else {
+            Write-Error "FujiOS.Shell.exe not found!"
+            exit 1
+          }
+
+      - name: Build Installer Project
+        run: |
+          cd installer
+          dotnet publish Installer.csproj `
+            -c Release -r win-x64 --self-contained true `
+            -p:PublishSingleFile=true `
+            -p:IncludeNativeLibrariesForSelfExtract=true `
+            -p:EnableCompressionInSingleFile=true `
+            -o ../installer-output
+
+      - name: Rename with Version
+        run: |
+          $version = "${{ github.event.inputs.version != '' && github.event.inputs.version || github.ref_name }}"
+          $version = $version.TrimStart('v')
+          $src = "./installer-output/FujiOS-Installer.exe"
+          $dst = "./installer-output/FujiOS-Installer-v$version.exe"
+          if (Test-Path $src) {
+            Move-Item $src $dst -Force
+            Write-Host "Installer: $dst"
+            Write-Host "Size: $(Get-Item $dst).Length / 1MB MB"
+          } else {
+            Write-Error "Installer EXE not found!"
+            exit 1
+          }
+
+      - name: Sign Installer (Optional)
+        if: ${{ github.event.inputs.sign == 'true' && env.SIGN_CERT != '' }}
+        run: |
+          $signTool = "C:\Program Files (x86)\Windows Kits\10\bin\10.0.22621.0\x64\signtool.exe"
+          $cert = "${{ secrets.SIGN_CERT_THUMBPRINT }}"
+          $dst = "./installer-output/FujiOS-Installer-v$version.exe"
+          & $signTool sign /fd sha256 /tr http://timestamp.digicert.com /sha1 $cert $dst
+          Write-Host "Signed: $dst"
+
+      - name: Upload Installer Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: FujiOS-Installer-${{ github.event.inputs.version != '' && github.event.inputs.version || github.ref_name }}
+          path: installer-output/FujiOS-Installer-v*.exe
+          retention-days: 30
+
+      - name: Create Release (on tag push)
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: installer-output/FujiOS-Installer-v*.exe
+          generate_release_notes: true
+          draft: false
+          prerelease: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  build-deploy-package:
+    name: Build Deployment Package (macOS/Linux)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Create Deploy Package
+        run: |
+          chmod +x create-deploy-package.sh
+          ./create-deploy-package.sh
+
+      - name: Upload Deploy Package
+        uses: actions/upload-artifact@v4
+        with:
+          name: FujiOS-Deploy-Package
+          path: FujiOS-Deploy-Package-*.zip
+          retention-days: 30
+
+  test-build:
+    name: Test Build (Fast)
+    runs-on: windows-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Restore
+        run: dotnet restore FujiOS.sln
+
+      - name: Build Solution (Debug)
+        run: dotnet build FujiOS.sln -c Debug --no-restore
+
+      - name: Run Tests
+        run: |
+          if (Test-Path "tests") {
+            dotnet test --no-build -c Debug
+          } else {
+            Write-Host "No tests found, skipping"
+          }
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true

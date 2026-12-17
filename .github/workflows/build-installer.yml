@@ -50,6 +50,9 @@ jobs:
       - name: Setup MSBuild
         uses: microsoft/setup-msbuild@v2
 
+      - name: Restore dependencies (with lock file)
+        run: dotnet restore ${{ env.SOLUTION_FILE }} --use-lock-file
+
       - name: Restore dependencies
         run: dotnet restore ${{ env.SOLUTION_FILE }}
 
@@ -128,6 +131,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
+    env:
+      PROJECT_ROOT: ${{ github.workspace }}
+      VERSION: ${{ github.event.inputs.version != '' && github.event.inputs.version || github.ref_name }}
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -160,7 +167,10 @@ jobs:
         with:
           dotnet-version: '8.0.x'
 
-      - name: Restore
+      - name: Restore dependencies (with lock file)
+        run: dotnet restore FujiOS.sln --use-lock-file
+
+      - name: Restore dependencies
         run: dotnet restore FujiOS.sln
 
       - name: Build Solution (Debug)

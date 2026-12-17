@@ -5,9 +5,9 @@
 
 set -euo pipefail
 
-PROJECT_ROOT="/Users/swacker/Developer/fuji_os"
+PROJECT_ROOT="${PROJECT_ROOT:-$(pwd)}"
 PACKAGE_DIR="$PROJECT_ROOT/fuji-os-deploy-package"
-VERSION="1.0.0"
+VERSION="${VERSION:-1.0.0}"
 DATE=$(date +"%Y%m%d-%H%M%S")
 PACKAGE_NAME="FujiOS-Deploy-Package-v${VERSION}-${DATE}"
 BUILD_DATE=$(date -u +"%Y-%m-%d %H:%M:%S UTC")

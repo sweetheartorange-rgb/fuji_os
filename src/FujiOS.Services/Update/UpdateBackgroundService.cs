@@ -92,7 +92,7 @@ public sealed class UpdateBackgroundService : BackgroundService
         }
     }
 
-    private async Task<UpdateCheckResult> DownloadAndInstallAsync(UpdateManifest manifest, CancellationToken ct)
+    public async Task<UpdateCheckResult> DownloadUpdateAsync(UpdateManifest manifest, CancellationToken ct = default)
     {
         _ipcServer?.BroadcastDownloadProgress(0, "Starting download...");
 
@@ -119,14 +119,36 @@ public sealed class UpdateBackgroundService : BackgroundService
                 }
             }
 
-            _ipcServer?.BroadcastDownloadProgress(100, "Download complete, installing...");
+            _ipcServer?.BroadcastDownloadProgress(100, "Download complete. Ready to install.");
+            _logger.LogInformation("Update downloaded to {Path}", packagePath);
 
-            // Install MSIX silently (requires admin/Trusted installer)
+            return new UpdateCheckResult(true, "Download complete", manifest);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Update download failed");
+            _ipcServer?.BroadcastInstallComplete(false, ex.Message);
+            return new UpdateCheckResult(false, ex.Message, manifest);
+        }
+    }
+
+    public async Task<UpdateCheckResult> InstallUpdateAsync(UpdateManifest manifest, CancellationToken ct = default)
+    {
+        _ipcServer?.BroadcastDownloadProgress(100, "Installing...");
+
+        try
+        {
+            var packagePath = Path.Combine(Path.GetTempPath(), $"FujiOS_{manifest.Version}.msix");
+            if (!File.Exists(packagePath))
+            {
+                return new UpdateCheckResult(false, "Package not found. Download first.", manifest);
+            }
+
             var installResult = await InstallMsixAsync(packagePath, ct);
 
             if (installResult.Success)
             {
-                _ipcServer?.BroadcastInstallComplete(true, "Update installed, restart required");
+                _ipcServer?.BroadcastInstallComplete(true, "Update installed successfully. Restart required.");
                 _logger.LogInformation("Update installed successfully, restart required");
             }
             else
@@ -138,7 +160,7 @@ public sealed class UpdateBackgroundService : BackgroundService
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Update download/install failed");
+            _logger.LogError(ex, "Update install failed");
             _ipcServer?.BroadcastInstallComplete(false, ex.Message);
             return new UpdateCheckResult(false, ex.Message, manifest);
         }
@@ -273,8 +295,15 @@ public sealed class UpdateIpcServer : IDisposable
                 case "download":
                     if (cmd.Manifest != null)
                     {
-                        var dlResult = await _service.DownloadAndInstallAsync(cmd.Manifest, ct);
+                        var dlResult = await _service.DownloadUpdateAsync(cmd.Manifest, ct);
                         await writer.WriteLineAsync(JsonSerializer.Serialize(new UpdateResponse(cmd.Id, dlResult)));
+                    }
+                    break;
+                case "install":
+                    if (cmd.Manifest != null)
+                    {
+                        var instResult = await _service.InstallUpdateAsync(cmd.Manifest, ct);
+                        await writer.WriteLineAsync(JsonSerializer.Serialize(new UpdateResponse(cmd.Id, instResult)));
                     }
                     break;
                 case "get_status":

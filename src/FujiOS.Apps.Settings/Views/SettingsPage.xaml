@@ -173,13 +173,59 @@
                 <StackPanel>
                     <TextBlock Style="{StaticResource FujiTitleStyle}" Text="System" Margin="0,0,0,16" />
 
-                    <Button Style="{StaticResource CarSecondaryButtonStyle}" Command="{Binding CheckUpdatesCommand}"
-                        HorizontalAlignment="Left" Margin="0,0,0,16">
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <FontIcon Glyph="\uE72C" FontSize="16" />
-                            <TextBlock Style="{StaticResource FujiBodyStyle}" Text="Check for Updates" />
+                    <!-- Update Section -->
+                    <Border Style="{StaticResource CarCardStyle}" Margin="0,0,0,16" Padding="12" Background="{StaticResource FujiSurfaceVariantBrush}" CornerRadius="8">
+                        <StackPanel Spacing="12">
+                            <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                                <FontIcon Glyph="\uE72C" FontSize="24" Foreground="{StaticResource FujiPrimaryBrush}" />
+                                <StackPanel VerticalAlignment="Center" Spacing="2">
+                                    <TextBlock Style="{StaticResource FujiBodyStyle}" Text="Software Update" />
+                                    <TextBlock Style="{StaticResource FujiCaptionStyle}" Text="Current: {Binding AppVersion}" Foreground="{StaticResource FujiTextSecondaryBrush}" />
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                                    <Button Style="{StaticResource CarSecondaryButtonStyle}" Command="{Binding CheckUpdatesCommand}" IsEnabled="{Binding IsNotUpdating}">
+                                        <StackPanel Orientation="Horizontal" Spacing="8">
+                                            <FontIcon Glyph="\uE72C" FontSize="16" />
+                                            <TextBlock Style="{StaticResource FujiBodyStyle}" Text="Check" />
+                                        </StackPanel>
+                                    </Button>
+                                    <Button Style="{StaticResource CarPrimaryButtonStyle}" Command="{Binding DownloadUpdateCommand}" IsEnabled="{Binding UpdateAvailableAndNotDownloading}" Visibility="{Binding UpdateAvailable, Converter={StaticResource BoolToVis}}">
+                                        <StackPanel Orientation="Horizontal" Spacing="8">
+                                            <FontIcon Glyph="\uE896" FontSize="16" />
+                                            <TextBlock Style="{StaticResource FujiBodyStyle}" Text="Download" />
+                                        </StackPanel>
+                                    </Button>
+                                    <Button Style="{StaticResource CarPrimaryButtonStyle}" Command="{Binding InstallUpdateCommand}" IsEnabled="{Binding UpdateDownloadedAndNotInstalling}" Visibility="{Binding UpdateDownloaded, Converter={StaticResource BoolToVis}}">
+                                        <StackPanel Orientation="Horizontal" Spacing="8">
+                                            <FontIcon Glyph="\uE73E" FontSize="16" />
+                                            <TextBlock Style="{StaticResource FujiBodyStyle}" Text="Install" />
+                                        </StackPanel>
+                                    </Button>
+                                </StackPanel>
+                            </StackPanel>
+
+                            <!-- Update Status / Progress -->
+                            <StackPanel Spacing="8" Visibility="{Binding IsUpdatingOrDownloading, Converter={StaticResource BoolToVis}}">
+                                <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                                    <controls:ProgressRing Style="{StaticResource CarProgressRingStyle}" IsActive="{Binding IsDownloading}" Width="24" Height="24" VerticalAlignment="Center" />
+                                    <StackPanel VerticalAlignment="Center" Spacing="2">
+                                        <TextBlock Style="{StaticResource FujiBodyStyle}" Text="{Binding UpdateStatusText}" />
+                                        <TextBlock Style="{StaticResource FujiCaptionStyle}" Text="{Binding UpdateDetailText}" Foreground="{StaticResource FujiTextSecondaryBrush}" />
+                                    </StackPanel>
+                                </StackPanel>
+                                <controls:ProgressBar Value="{Binding DownloadProgress}" Maximum="100" Height="8" Foreground="{StaticResource FujiPrimaryBrush}" Visibility="{Binding IsDownloading, Converter={StaticResource BoolToVis}}" />
+                            </StackPanel>
+
+                            <!-- Release Notes -->
+                            <Border Style="{StaticResource CarCardStyle}" Padding="12" Margin="0,8,0,0" Visibility="{Binding UpdateManifest, Converter={StaticResource BoolToVis}}">
+                                <StackPanel Spacing="4">
+                                    <TextBlock Style="{StaticResource FujiSubtitleStyle}" Text="Release Notes" />
+                                    <TextBlock Style="{StaticResource FujiBodyStyle}" Text="{Binding UpdateManifest.ReleaseNotes}" TextWrapping="Wrap" />
+                                    <TextBlock Style="{StaticResource FujiCaptionStyle}" Text="Version {Binding UpdateManifest.Version} • {Binding UpdateManifest.ReleaseDate, StringFormat='Released {0:yyyy-MM-dd}'}" Foreground="{StaticResource FujiTextSecondaryBrush}" />
+                                </StackPanel>
+                            </Border>
                         </StackPanel>
-                    </Button>
+                    </Border>
 
                     <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
                         <FontIcon Glyph="\uE713" FontSize="24" />
